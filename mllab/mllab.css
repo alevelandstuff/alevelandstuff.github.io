@@ -1,0 +1,73 @@
+/* ML Lab — the shared lab layout comes from /csharplab/csharplab.css. This adds a teal theme,
+   Python syntax colours, charts and images in the output panel, diagrams and maths. */
+:root{--bg:#f5f9f9;--ink:#12292d;--muted:#5f7579;--line:#d9e7e8;--accent:#0e7480;--accent-soft:#e1f2f3;--green:#0e7480;--lime:#e1f2f3;
+ --term-bg:#0f1a1e;--term-bar:#16252a;--term-line:#22363c;--term-ink:#e2edef;--term-dim:#7f979c;
+ --tk-keyword:#ff9fd1;--tk-builtin:#7fc8ff;--tk-type:#6fe0c8;--tk-method:#ffd479;--tk-string:#f6a37a;--tk-number:#b8e986;--tk-comment:#6c868c;--tk-decorator:#ffb86b;--tk-self:#ff8fa3}
+code{background:#e4f1f2;color:#0b4f58}
+.brand{color:#0b3c44}
+.nav a{color:#5f777b}.nav a:hover{background:#eef6f6}.sidebar{background:#fbfdfd}
+.label{color:#13808c}
+.learn{background:#eef7f7;border-color:#d3e8e9}.learn-body{color:#1f3c40}.learn-body h3{color:#0e3439}
+.btn.light{background:#e4f1f2;color:#0b5560}
+.track{background:#e2eded}
+.chip{color:#3d5458}
+.lesson-row,.challenge-card{background:#fbfdfd}.lesson-row:hover,.challenge-card:hover{border-color:#8cc4ca}
+.lesson-number{background:#e3eff0;color:#3f5c60}
+.tags span{background:#e8f2f3;color:#46636a}
+.hint{background:#f0f7f7;border-color:#d5e8e9}.hint b{color:var(--accent)}
+.code-caption{color:#4f8189}
+.code-output{border-color:#cfe3e5}
+.table{border-color:#d3e8e9}.table th{background:#e3f1f2}.table td{border-top-color:#e6f0f1}
+.task-text pre{background:#f1f7f7;border-color:#d9e9ea}
+.toolbar .tool-run{background:#0e7480;border-color:#14878f}
+.toolbar button{background:#1d2f35;border-color:#2b4248;color:#e2edef}
+.editor-gutter{background:#0b1417;color:#4c6268}
+.editor-code textarea::selection{background:#0e748099}
+.editor-code textarea:focus-visible{box-shadow:inset 0 0 0 2px #3fb2bd}
+.stdin{background:#122126}.stdin textarea{background:#0f1a1e}.stdin summary{color:#c7dcdf}
+.output .cmd{color:#6fd3e0}
+.file-name{color:#c7dcdf}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline-color:#6cc3cc}
+.level-advanced{background:#f3e3f0;color:#86286f}
+
+/* Python syntax colours */
+.tk-keyword{color:var(--tk-keyword)}.tk-builtin{color:var(--tk-builtin)}.tk-type{color:var(--tk-type)}.tk-method{color:var(--tk-method)}.tk-string{color:var(--tk-string)}.tk-number{color:var(--tk-number)}.tk-comment{color:var(--tk-comment);font-style:italic}.tk-decorator{color:var(--tk-decorator)}.tk-self{color:var(--tk-self);font-style:italic}
+
+/* Output with charts and images: grows with what's printed, then scrolls */
+.output{height:auto;min-height:210px;max-height:560px}
+.output .out:empty,.output .err:empty{min-height:1.6em}
+.media{margin:10px 0 12px;padding:10px 12px;background:#0b1417;border:1px solid var(--term-line);border-radius:10px;display:inline-block;max-width:100%;overflow-x:auto;vertical-align:top}
+.output .media{display:block;width:max-content}
+.media figcaption{font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:600;color:#c7dcdf;margin-bottom:8px}
+.media canvas{display:block;image-rendering:pixelated;border-radius:3px}
+.media-scatter canvas{image-rendering:auto}
+.media-grid{display:grid;gap:6px}
+.media-cell{display:flex;flex-direction:column;align-items:center;gap:2px}.media-cell span{font-size:10.5px;color:var(--term-dim);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart{display:block;width:100%;max-width:480px;height:auto;font-family:var(--mono)}
+.media-plot,.media-bar{width:min(100%,500px)}
+.chart .grid{stroke:#22363c;stroke-width:1}.chart .axis{stroke:#4c6268;stroke-width:1}
+.chart .tick{fill:#8aa3a8;font-size:10px}.chart .label{fill:#c7dcdf;font-size:11px;font-family:Inter,'Segoe UI',system-ui,sans-serif}
+.chart .cell-value{font-size:9.5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:11.5px;color:#c7dcdf;font-family:Inter,'Segoe UI',system-ui,sans-serif}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:3px;border-radius:2px;display:block}
+
+/* Lesson extras */
+.learn-body ol{padding-left:22px;margin:10px 0}.learn-body ol li{margin:5px 0}
+.math-block{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:4px 0}
+.katex{font-size:1.06em}.task-text .katex{font-size:1.02em}
+.diagram{margin:14px 0;background:#fff;border:1px solid #d3e8e9;border-radius:12px;padding:12px;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.diagram figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.table-wrap{overflow-x:auto}
+.time-note{margin-top:12px}
+.solution .code-block{max-height:520px}
+
+/* Playground quick reference */
+.ref-section{border-top:1px solid var(--line);padding:8px 0}.ref-section:first-of-type{margin-top:10px}
+.ref-section summary{cursor:pointer;font-weight:650;font-size:13.5px;padding:4px 0}
+.ref-section .code-block{font-size:12px}
+
+@media(max-width:760px){
+ .output{max-height:480px}
+ .media{padding:8px}
+}
