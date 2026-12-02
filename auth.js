@@ -14,7 +14,7 @@
  */
 const Account=(()=>{
  const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
- const LABS={'/physicslab':'Physics Lab','/cslab':'CS Lab','/csharplab':'C# Lab','/assemblylab':'Assembly Lab'};
+ const LABS={'/physicslab':'Physics Lab','/cslab':'CS Lab','/csharplab':'C# Lab','/assemblylab':'Assembly Lab','/mllab':'ML Lab'};
  const config=window.FIREBASE_CONFIG||{};
  const configured=Boolean(config.apiKey&&config.projectId&&!/^YOUR_/.test(config.apiKey)&&!/^YOUR_/.test(config.projectId));
  let auth=null,db=null,user=null,options={},busy=false,error='';
