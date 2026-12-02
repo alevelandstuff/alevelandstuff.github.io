@@ -479,6 +479,7 @@ const Pages={
    Output.add(first?'🎉 Challenge solved! +'+task.difficulty+' point'+(task.difficulty===1?'':'s')+'.':'All tests passed.','ok');
   }
   const slot=$('#success-slot');if(slot)slot.innerHTML=successBanner(kind,task,false);
+  window.Confetti?.burst();
   $('#task-card')?.classList.add('solved');
   Pages.refreshHelp();
  },
