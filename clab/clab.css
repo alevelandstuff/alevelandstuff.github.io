@@ -1,0 +1,52 @@
+/* C Lab — the shared lab layout comes from /csharplab/csharplab.css. This adds a blue theme,
+   C syntax colours and the memory diagrams used in the pointer lessons. */
+:root{--bg:#f5f8fc;--ink:#14223a;--muted:#5f6d84;--line:#dce4f0;--accent:#2457a6;--accent-soft:#e6eefa;--green:#2457a6;--lime:#e6eefa;
+ --term-bg:#0f1624;--term-bar:#172033;--term-line:#243048;--term-ink:#e1e8f5;--term-dim:#7d8aa3;
+ --tk-keyword:#ff9fd1;--tk-type-keyword:#7fb8ff;--tk-type:#6fe0c8;--tk-method:#ffd479;--tk-string:#f6a37a;--tk-number:#b8e986;--tk-comment:#6f7d96;--tk-preprocessor:#c7a0ff;--tk-constant:#ffb86b}
+code{background:#e7eef9;color:#163f7a}
+.brand{color:#163a6b}
+.nav a{color:#5c6b83}.nav a:hover{background:#eef3fa}.sidebar{background:#fbfcfe}
+.label{color:#2a62b5}
+.learn{background:#eef4fb;border-color:#d5e2f3}.learn-body{color:#1f3150}.learn-body h3{color:#14315e}
+.btn.light{background:#e7eef9;color:#1b4889}
+.track{background:#e3e9f3}
+.chip{color:#3d4b63}
+.lesson-row,.challenge-card{background:#fbfcfe}.lesson-row:hover,.challenge-card:hover{border-color:#94b4e2}
+.lesson-number{background:#e5ecf6;color:#3f5170}
+.tags span{background:#e9eff8;color:#46597a}
+.hint{background:#f0f5fb;border-color:#d7e3f2}.hint b{color:var(--accent)}
+.code-caption{color:#4a6b9a}
+.code-output{border-color:#d2deef}
+.table{border-color:#d5e2f3}.table th{background:#e6eefa}.table td{border-top-color:#e8eef7}
+.task-text pre{background:#f2f6fb;border-color:#dbe5f2}
+.toolbar .tool-run{background:#2457a6;border-color:#2f68c0}
+.toolbar button{background:#1d2840;border-color:#2b3854;color:#e1e8f5}
+.editor-gutter{background:#0b111c;color:#4b5873}
+.editor-code textarea::selection{background:#2457a699}
+.editor-code textarea:focus-visible{box-shadow:inset 0 0 0 2px #5b8fe0}
+.stdin{background:#121b2c}.stdin textarea{background:#0f1624}.stdin summary{color:#c6d2e8}
+.output .cmd{color:#8db8ff}
+.file-name{color:#c6d2e8}
+.level-intermediate{background:#e6effc;color:#1d58a8}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline-color:#6d9de6}
+.code-line.warning{background:#3a3218}.editor-gutter span.warning{color:#ffd27a}
+
+/* C syntax colours */
+.tk-preprocessor{color:var(--tk-preprocessor)}.tk-constant{color:var(--tk-constant)}
+
+/* Output extras */
+.output .file{color:#9fd0ff}
+.output .leak{color:#ffb86b}
+
+/* Memory diagrams in lessons */
+.memory{margin:14px 0;background:#fff;border:1px solid #d5e2f3;border-radius:12px;padding:14px 16px;overflow-x:auto}
+.memory-caption{font-size:12px;font-weight:700;color:#4a6b9a;margin-bottom:10px}
+.memory-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:nowrap;min-width:max-content}
+.memory-cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
+.memory-cell .name{font-family:var(--mono);font-size:12px;font-weight:700;color:#14315e}
+.memory-cell .box{font-family:var(--mono);font-size:13px;background:#f2f6fc;border:1.5px solid #9db7dd;border-radius:6px;padding:6px 10px;min-width:56px;text-align:center;color:#14223a;white-space:nowrap}
+.memory-cell.pointer .box{background:#fff4e5;border-color:#e0a75c}
+.memory-cell.dim .box{background:#f7f7f9;border-style:dashed;color:#8a93a3}
+.memory-cell .addr{font-family:var(--mono);font-size:11px;color:#7d8aa3}
+.memory-note{font-size:12.5px;color:#4f5f7a;margin-top:10px}
+.output .detail{color:#c6d2e8}.output .out{color:#eef3ff}
