@@ -6,7 +6,7 @@
 
 /* Keep header controls aligned after removing the classroom breadcrumb. */
 .top-right{margin-left:auto}
-.cloze-round>p{margin-bottom:16px}.cloze-card{padding:18px;margin:14px 0;border:1px solid var(--line);border-radius:12px;transition:background .25s,border-color .25s}.cloze-card h3{font-size:12px;color:var(--muted);margin-bottom:10px}.cloze-sentence{font-size:17px;line-height:2.6}.cloze-word{display:inline-block;max-width:100%;min-width:7ch;border:0;border-bottom:2px solid #9ba99c;border-radius:5px 5px 0 0;background:#edf1eb;padding:4px 7px;margin:0 3px;font:inherit;line-height:1.6;color:var(--ink);transition:background .2s,border-color .2s}.cloze-word:focus{outline:2px solid var(--green);outline-offset:2px}.cloze-word.accepted{background:#e5f3d9;border-color:#69984b;color:#315326}.cloze-card.complete{background:#f4f9ef;border-color:#a4bd8e}.cs-subject .cloze-card.complete{background:#f2f5ff}.cs-subject .cloze-word.accepted{background:#e0e9ff;border-color:#6c83ba;color:#283f74}@media(max-width:760px){.cloze-card{padding:14px}.cloze-sentence{font-size:15px}}
+.cloze-round>p{margin-bottom:16px}.cloze-card{padding:18px;margin:14px 0;border:1px solid var(--line);border-radius:12px;transition:background .25s,border-color .25s}.cloze-card h3{font-size:12px;color:var(--muted);margin-bottom:10px}.cloze-sentence{font-size:17px;line-height:2.6}.cloze-word{display:inline-block;max-width:100%;min-width:7ch;border:0;border-bottom:2px solid #9ba99c;border-radius:5px 5px 0 0;background:#edf1eb;padding:4px 7px;margin:0 3px;font:inherit;line-height:1.6;color:var(--ink);transition:background .2s,border-color .2s}.cloze-word:focus{outline:2px solid var(--green);outline-offset:2px}.cloze-word.miss{background:#fbebe6;border-color:#c8553d}.cloze-word.corrected{text-decoration:underline dotted;text-underline-offset:4px}.cloze-hint{margin:0 0 10px}.cloze-word.accepted{background:#e5f3d9;border-color:#69984b;color:#315326}.cloze-card.complete{background:#f4f9ef;border-color:#a4bd8e}.cs-subject .cloze-card.complete{background:#f2f5ff}.cs-subject .cloze-word.accepted{background:#e0e9ff;border-color:#6c83ba;color:#283f74}@media(max-width:760px){.cloze-card{padding:14px}.cloze-sentence{font-size:15px}}
 .lesson-diagram{margin:22px 0 24px;padding:18px;background:#ffffffb8;border:1px solid #d9e3d2;border-radius:12px}.lesson-diagram svg{display:block;width:100%;height:auto;max-width:720px;margin:auto}.lesson-diagram figcaption{font-size:13px;line-height:1.7;color:#41584b;margin-top:12px}.difficulty-label{display:inline-flex;align-items:center;padding:5px 10px;border-radius:6px;background:#fff0df;color:#8b4c13;font-size:12px;font-weight:700;margin:8px 0}.cs-subject .lesson-diagram{background:#ffffffbd;border-color:#dbe0f0}@media(max-width:760px){.lesson-diagram{padding:10px;margin:18px 0}.lesson-diagram figcaption{font-size:12px}}
 .session-sidebar-toggle{display:none;flex-shrink:0;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:white;color:var(--green);align-items:center;justify-content:center;margin-right:14px}.session-sidebar-toggle span{font-size:30px;line-height:1}.session-active .session-sidebar-toggle{display:inline-flex}.sidebar{transition:transform .28s cubic-bezier(.22,1,.36,1)}.main{transition:margin-left .28s cubic-bezier(.22,1,.36,1),width .28s cubic-bezier(.22,1,.36,1)}.sidebar-collapsed .sidebar{transform:translateX(-100%);pointer-events:none;visibility:hidden}.sidebar-collapsed .main{margin-left:0;width:100%}@media(max-width:760px){.sidebar-collapsed .sidebar{transform:translateY(100%)}.sidebar-collapsed .main{padding-bottom:0}.session-active .mobile-brand{font-size:15px}.session-sidebar-toggle{margin-right:10px}}@media(prefers-reduced-motion:reduce){.sidebar,.main{transition:none}}
 /* Clearer lesson hierarchy, matching the annotated question screen. */
@@ -907,16 +907,63 @@ function questionsFor(t,kind=mode){
  return mixed.concat(written);
 }
 function normaliseAnswer(value){return String(value).normalize('NFKC').toLowerCase().replace(/[’']/g,'').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9%]+/g,' ').replace(/\s+/g,' ').trim();}
-function oneTypo(a,b){
- if(a===b)return true;
- if(a.length<6||b.length<6||a.includes(' ')||b.includes(' ')||Math.abs(a.length-b.length)>1)return false;
- if(a.length===b.length){const wrong=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])wrong.push(i);return wrong.length===1||(wrong.length===2&&wrong[1]===wrong[0]+1&&a[wrong[0]]===b[wrong[1]]&&a[wrong[1]]===b[wrong[0]]);}
- if(a.length>b.length)[a,b]=[b,a];
- let i=0,j=0,skipped=false;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(skipped)return false;skipped=true;j++;}}return true;
+/* Lenient typed-word marking, like Seneca: small spelling slips, plurals, word endings and UK/US
+   spellings count, but a different real word from the course (decrease for increase, proton for
+   photon) never does. */
+let courseWords=null;
+function spellingKey(word){return word.replace(/yz(e|ed|es|ing)$/,'ys$1').replace(/iz(e|ed|es|ing|ation|ations)$/,'is$1').replace(/^(.{2,}[^aeiou])re(s?)$/,'$1er$2');}
+const WORD_ENDINGS=new Set(['','s','es','e','ed','d','ing','y','ies','ied']);
+function sameWordFamily(a,b){
+ if(/\d/.test(a+b))return a===b;
+ let shared=0;while(shared<a.length&&shared<b.length&&a[shared]===b[shared])shared++;
+ if(shared<3)return false;
+ const tail=word=>{let rest=word.slice(shared);if(rest.length>2&&rest[0]===word[shared-1])rest=rest.slice(1);return rest;};
+ return WORD_ENDINGS.has(tail(a))&&WORD_ENDINGS.has(tail(b));
+}
+function editDistance(a,b){
+ let before=null,previous=Array.from({length:b.length+1},(_,j)=>j);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];
+  for(let j=1;j<=b.length;j++){
+   row[j]=Math.min(previous[j]+1,row[j-1]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+   if(before&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])row[j]=Math.min(row[j],before[j-2]+1);
+  }
+  before=previous;previous=row;
+ }
+ return previous[b.length];
+}
+function courseVocabulary(){
+ if(courseWords)return courseWords;
+ const words=new Set(),seen=new Set();
+ const collect=value=>{
+  if(typeof value==='string'){for(const word of normaliseAnswer(value).split(' '))if(word.length>2&&!/\d/.test(word))words.add(spellingKey(word));}
+  else if(value&&typeof value==='object'&&!seen.has(value)){seen.add(value);Object.values(value).forEach(collect);}
+ };
+ collect(TOPICS);collect(window.SUBTOPIC_PLAN);
+ const byFirstLetter={};for(const word of words)(byFirstLetter[word[0]]||=[]).push(word);
+ return courseWords={words,byFirstLetter};
+}
+function closeWord(typed,answer){
+ const t=spellingKey(typed),a=spellingKey(answer);
+ if(t===a||sameWordFamily(t,a))return true;
+ if(/\d/.test(t+a)||a.length<4||t[0]!==a[0])return false;
+ const allowed=a.length<8?1:a.length<12?2:3,distance=editDistance(t,a);
+ if(distance>allowed)return false;
+ const {words,byFirstLetter}=courseVocabulary();
+ if(words.has(t))return false;
+ return !(byFirstLetter[t[0]]||[]).some(word=>Math.abs(word.length-t.length)<distance&&!sameWordFamily(word,a)&&editDistance(t,word)<distance);
+}
+function answerMatches(response,answer){
+ const typed=normaliseAnswer(response),target=normaliseAnswer(answer);
+ if(!typed||!target)return false;
+ if(typed===target)return true;
+ const typedWords=typed.split(' '),targetWords=target.split(' ');
+ if(typedWords.length===targetWords.length&&targetWords.every((word,i)=>closeWord(typedWords[i],word)))return true;
+ return (typedWords.length>1||targetWords.length>1)&&closeWord(typed.replace(/ /g,''),target.replace(/ /g,''));
 }
 function gradeTyped(q,response){
  const text=normaliseAnswer(response);
- if(q.type==='gap'){const accepted=(q.accepted||[q.answer]).map(normaliseAnswer);return {correct:accepted.some(a=>oneTypo(text,a)),matches:[],negated:false};}
+ if(q.type==='gap'){const accepted=q.accepted||[q.answer];return {correct:accepted.some(a=>answerMatches(response,a)),matches:[],negated:false};}
  const matches=q.keyPoints.map(p=>p.patterns.some(pattern=>new RegExp(pattern,'i').test(text)));
  const negated=/\b(?:not|never|no)\s+(?:(?:the|a|an)\s+)?(?:rate|sum|total|force|energy|charge|magnitude|direction|proportional|flow|per)\b/.test(text);
  return {correct:matches.every(Boolean)&&!negated,matches,negated};
@@ -942,7 +989,7 @@ function checkTyped(provided){
 }
 function typedFeedback(q){
  const r=session.results[session.results.length-1];if(!r||r.id!==q.id)return '';
- let html='<div class="feedback '+(r.correct?'':'wrong')+'" role="status"><strong>'+(r.correct?(q.type==='gap'?'✓ That’s right.':'✓ Key ideas found.'):(q.type==='gap'?'Check the missing word.':'Check these key ideas.'))+'</strong>';
+ let html='<div class="feedback '+(r.correct?'':'wrong')+'" role="status"><strong>'+(r.correct?(q.type==='gap'?(normaliseAnswer(r.choice)===normaliseAnswer(q.answer)?'✓ That’s right.':'✓ Accepted. Check the exact spelling below.'):'✓ Key ideas found.'):(q.type==='gap'?'Check the missing word.':'Check these key ideas.'))+'</strong>';
  if(q.type==='gap')return html+'<p>Answer: <b>'+escapeHTML(q.answer)+'</b></p><p style="margin-top:8px">'+escapeHTML(q.explain)+'</p></div>';
  html+='<div class="model-definition"><span>MODEL DEFINITION</span><p>'+escapeHTML(q.answer)+'</p></div>';
  if(r.negated&&!r.reviewed)html+='<p class="hint">Your wording appears to negate an essential idea. Compare it with the model definition.</p>';
@@ -1071,7 +1118,7 @@ function clozeState(q){
 }
 function renderCloze(q){
  const s=clozeState(q),i=s.active||0,card=q.cards[i],complete=s.accepted[i].every(Boolean);
- return '<div class="cloze-round"><section class="cloze-card '+(complete?'complete':'')+'" data-cloze-card="'+i+'"><h3>'+(card.label?escapeHTML(card.label):'Complete the definition')+'</h3><p class="cloze-sentence">'+card.parts.map((part,j)=>escapeHTML(part)+(j<card.answers.length?'<input type="text" class="cloze-word '+(s.accepted[i][j]?'accepted':'')+'" data-cloze="'+i+'" data-word="'+j+'" aria-label="Definition '+(i+1)+', missing word '+(j+1)+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" style="width:'+Math.max(7,card.answers[j].length+2)+'ch" value="'+escapeHTML(s.values[i][j])+'" '+(session.answered||s.accepted[i][j]?'readonly':'')+'>':'')).join('')+'</p></section>'+(!session.answered?'<button type="button" class="btn light" id="reveal-cloze">Reveal words</button>':'')+'</div>';
+ return '<div class="cloze-round"><section class="cloze-card '+(complete?'complete':'')+'" data-cloze-card="'+i+'"><h3>'+(card.label?escapeHTML(card.label):'Complete the definition')+'</h3><p class="cloze-sentence">'+card.parts.map((part,j)=>escapeHTML(part)+(j<card.answers.length?'<input type="text" class="cloze-word '+(s.accepted[i][j]?'accepted':'')+'" data-cloze="'+i+'" data-word="'+j+'" aria-label="Definition '+(i+1)+', missing word '+(j+1)+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" style="width:'+Math.max(7,card.answers[j].length+2)+'ch" value="'+escapeHTML(s.values[i][j])+'" '+(session.answered||s.accepted[i][j]?'readonly':'')+'>':'')).join('')+'</p></section>'+(!session.answered?'<p class="hint cloze-hint">Small spelling slips are fine: press Enter to check a word.</p><button type="button" class="btn light" id="reveal-cloze">Reveal words</button>':'')+'</div>';
 }
 const originalRenderResponse=renderResponse;renderResponse=q=>q.type==='cloze'?renderCloze(q):originalRenderResponse(q);
 const originalTypedFeedback=typedFeedback;typedFeedback=function(q){
@@ -1088,19 +1135,28 @@ function finishCloze(reveal=false){
  if(reveal){s.values=q.cards.map(c=>[...c.answers]);s.accepted=q.cards.map(c=>c.answers.map(()=>true));}
  persist();Sound.play(correct?'correct':'incorrect');questionView();
 }
-function acceptCloze(input){
+function acceptCloze(input,commit=''){
  if(input.isComposing||!session||session.kind!=='learn'||view!=='session'||session.phase==='lesson'||session.answered)return;
  const q=currentQuestion();if(q.type!=='cloze')return;const s=clozeState(q),i=Number(input.dataset.cloze),j=Number(input.dataset.word);
  if(i!==s.active||!q.cards[i]?.answers[j]||s.accepted[i][j])return;s.values[i][j]=input.value;
- if(normaliseAnswer(input.value)!==normaliseAnswer(q.cards[i].answers[j]))return;
- s.accepted[i][j]=true;input.value=q.cards[i].answers[j];s.values[i][j]=input.value;input.readOnly=true;input.classList.add('accepted');
+ const answer=q.cards[i].answers[j],exact=normaliseAnswer(input.value)===normaliseAnswer(answer);
+ if(!exact&&(!commit||!answerMatches(input.value,answer))){if(commit==='enter'&&input.value.trim())input.classList.add('miss');return false;}
+ if(!exact){input.classList.add('corrected');input.title='Accepted. You typed “'+input.value.trim()+'”';}
+ input.classList.remove('miss');s.accepted[i][j]=true;input.value=answer;s.values[i][j]=input.value;input.readOnly=true;input.classList.add('accepted');
  if(s.accepted[i].every(Boolean)){
-  if(s.accepted.every(row=>row.every(Boolean))){finishCloze();return;}
-  return;
+  if(s.accepted.every(row=>row.every(Boolean))){finishCloze();return true;}
+  return true;
  }
- const next=document.querySelector('.cloze-word:not([readonly])');next?.focus();
+ if(commit!=='blur')document.querySelector('.cloze-word:not([readonly])')?.focus();
+ return true;
 }
-document.addEventListener('input',event=>{if(event.target.dataset?.cloze!==undefined&&!event.isComposing)acceptCloze(event.target);});
+document.addEventListener('input',event=>{if(event.target.dataset?.cloze!==undefined&&!event.isComposing){event.target.classList.remove('miss');acceptCloze(event.target);}});
+document.addEventListener('keydown',event=>{
+ const input=event.target;if(input.dataset?.cloze===undefined||event.isComposing||(event.key!=='Enter'&&event.key!==' '))return;
+ if(input.readOnly){event.preventDefault();document.querySelector('.cloze-word:not([readonly])')?.focus();return;}
+ if(acceptCloze(input,event.key==='Enter'?'enter':'space')||event.key==='Enter')event.preventDefault();
+});
+document.addEventListener('focusout',event=>{if(event.target.dataset?.cloze!==undefined&&!event.target.readOnly)acceptCloze(event.target,'blur');});
 document.addEventListener('compositionend',event=>{if(event.target.dataset?.cloze!==undefined)acceptCloze(event.target);});
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled)return;if(button.id==='reveal-cloze')finishCloze(true);});
 
