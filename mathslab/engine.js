@@ -309,7 +309,10 @@ function fnArg(f){const inner=strip(f.a);const simple=inner.t==='v'||inner.t==='
 /* ---------------- Inequalities ---------------- */
 // Turns "x < -2 or x >= 3", "-1 < x <= 4" into a predicate on x.
 function parseInequality(text,v='x'){
- const s=normalise(text).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/=</g,'<=').replace(/=>/g,'>=');
+ let s=normalise(text).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/=</g,'<=').replace(/=>/g,'>=');
+ // |x| < c  →  -c < x < c ;  |x| > c  →  x < -c or x > c
+ const abs=s.match(new RegExp('^\\|\\s*'+v+'\\s*\\|\\s*(<=|>=|<|>)\\s*(.+)$'));
+ if(abs){const [,op,c]=abs;s=op[0]==='<'?'-('+c+') '+op+' '+v+' '+op+' '+c:v+' '+(op==='>'?'<':'<=')+' -('+c+') or '+v+' '+op+' '+c;}
  const pieces=s.split(/\bor\b|∪|;|,|\bOR\b/).map(x=>x.trim()).filter(Boolean);
  if(!pieces.length)throw new Error('Type an inequality, e.g. x < 3 or x > 5.');
  const preds=pieces.map(piece=>{
