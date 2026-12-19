@@ -514,7 +514,7 @@ types:[
   const fs=[[x=>Math.sqrt(1+x**3),T`\sqrt{1 + x^3}`],[x=>Math.log(1+x*x),T`\ln(1 + x^2)`],[x=>x*Math.exp(-x),T`x\mathrm{e}^{-x}`],[x=>1/(1+x*x),T`\dfrac{1}{1 + x^2}`],[x=>Math.sqrt(x)*Math.sin(x),T`\sqrt{x}\sin x`]];
   const [f,ft]=r.pick(fs),b=r.pick([1,2]),n=4,h=b/n,xs=Array.from({length:n+1},(_,i)=>i*h),ys=xs.map(x=>+f(x).toFixed(4));
   const est=h/2*(ys[0]+ys[n]+2*ys.slice(1,n).reduce((s,y)=>s+y,0));
-  const table=`<table class="data"><tr><th>$x$</th>${xs.map(x=>`<td>$${num(x,2)}$</td>`).join('')}</tr><tr><th>$y$</th>${ys.map(y=>`<td>$${y.toFixed(4)}$</td>`).join('')}</tr></table>`;
+  const table=`<div class="table-wrap q-table"><table class="data-table"><tr><th>$x$</th>${xs.map(x=>`<td>$${num(x,2)}$</td>`).join('')}</tr><tr><th>$y$</th>${ys.map(y=>`<td>$${y.toFixed(4)}$</td>`).join('')}</tr></table></div>`;
   return {q:T`The table shows values of $y = ${ft}$. Use the trapezium rule with all the values in the table to estimate $\displaystyle\int_0^{${b}} ${ft}\,\mathrm{d}x$, giving your answer to 3 significant figures.`+table,a:{type:'num',value:est,show:sf(est,3)},
    hint:'The strip width is the gap between x-values. Ends count once, middle values twice.',
    steps:[['Strip width',T`$h = ${num(h,2)}$`],['Booklet formula',T`$\tfrac{1}{2}(${num(h,2)})\{(${ys[0].toFixed(4)} + ${ys[n].toFixed(4)}) + 2(${ys.slice(1,n).map(y=>y.toFixed(4)).join(' + ')})\}$`],['Evaluate',T`$${num(est,5)} \approx ${sf(est,3)}$`]]};
