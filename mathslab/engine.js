@@ -560,7 +560,9 @@ function plotSVG(o){
  for(const r of o.rects||[])s+='<rect x="'+X(r[0])+'" y="'+Y(r[3])+'" width="'+(X(r[1])-X(r[0]))+'" height="'+(Y(r[2])-Y(r[3]))+'" class="fig-rect"/>';
  for(const sh of o.shade||[]){
   let d='M'+X(sh.from)+' '+Y(sh.base??0);const n=80;
-  for(let i=0;i<=n;i++){const x=sh.from+(sh.to-sh.from)*i/n;d+=' L'+X(x)+' '+Y(Math.max(y0,Math.min(y1,sh.f(x))));}
+  const clampY=y=>Y(Math.max(y0,Math.min(y1,y)));
+  if(sh.g){d='';for(let i=0;i<=n;i++){const x=sh.from+(sh.to-sh.from)*i/n;d+=(i?' L':'M')+X(x)+' '+clampY(sh.f(x));}for(let i=n;i>=0;i--){const x=sh.from+(sh.to-sh.from)*i/n;d+=' L'+X(x)+' '+clampY(sh.g(x));}s+='<path d="'+d+' Z" class="fig-shade"/>';continue;}
+  for(let i=0;i<=n;i++){const x=sh.from+(sh.to-sh.from)*i/n;d+=' L'+X(x)+' '+clampY(sh.f(x));}
   d+=' L'+X(sh.to)+' '+Y(sh.base??0)+' Z';s+='<path d="'+d+'" class="fig-shade"/>';
  }
  (o.fns||[]).forEach((fn,k)=>{

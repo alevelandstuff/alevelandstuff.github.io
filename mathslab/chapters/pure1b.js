@@ -58,7 +58,7 @@ types:[
   const L=lineABC(q,p,-(q*x0+p*y0));
   const given=q===1?T`y = ${terms([[p,'x'],[c,'']])}`:lineTex(lineABC(p,-q,q*c));
   return {q:T`The line $l_1$ has equation $${given}$. The line $l_2$ is perpendicular to $l_1$ and passes through $${ptTex(x0,y0)}$. Find an equation of $l_2$ in the form $ax + by + c = 0$, where $a$, $b$ and $c$ are integers.`,a:{type:'eq',expr:lineExpr(L),showEq:lineTex(L)},
-   hint:'Rearrange l₁ into y = mx + c to read off its gradient. Then use m₁m₂ = −1.',
+   hint:'Make y the subject of l₁ to read off its gradient. Then flip that gradient and change its sign.',
    steps:[['Gradient of l₁',T`Rearranging, $l_1$ has gradient $${gradTex(p,q)}$`],['Perpendicular gradient',T`$m_2 = -1 \div ${bracket(gradTex(p,q))} = ${gradTex(-q,p)}$`],['Line through the point',T`$${pointGrad(x0,y0,gradTex(-q,p))}$`],['Rearrange',T`$${lineTex(L)}$`]]};
  }},
  {id:'gradient-intercept',name:'Gradient and intercept from ax + by + c = 0',marks:2,quick:true,gen(r){
@@ -89,7 +89,7 @@ types:[
   const [k1,k2]=r.distinct(2,-5,5),l1=lineTex(lineABC(m1.n,-m1.d,m1.d*k1)),l2=lineTex(lineABC(m2.n,-m2.d,m2.d*k2));
   if(kind===2&&(m2.n*m1.n===-m1.d*m2.d))return this.gen(r);
   return {q:T`Are the lines $${l1}$ and $${l2}$ parallel, perpendicular or neither?`,a:{type:'mc',fixed:true,options:['Parallel','Perpendicular','Neither'],correct:kind},
-   hint:'Rearrange both into y = mx + c and compare the gradients.',
+   hint:'Make y the subject of both equations and compare the gradients.',
    steps:[['Gradients',T`$m_1 = ${m1.tex()}$ and $m_2 = ${m2.tex()}$`],['Compare',kind===0?'Equal gradients: parallel.':kind===1?T`$m_1 \times m_2 = -1$: perpendicular.`:'Not equal, and the product is not −1: neither.']]};
  }},
  {id:'axes-triangle',name:'Area of a triangle with the axes',marks:3,gen(r){
@@ -130,7 +130,7 @@ types:[
  {id:'circle-equation',name:'Write down the equation',marks:2,quick:true,gen(r){
   const a=r.int(-6,6),b=r.int(-6,6),R=r.pick([4,9,16,25,36,5,7,10,12]);
   return {q:T`Write down the equation of the circle with centre $${ptTex(a,b)}$ and radius $${sqrtTex(R)}$.`,a:{type:'eq',expr:circleExpr(a,b,R),showEq:circleTex(a,b,R),ph:'e.g. (x - 2)^2 + (y + 1)^2 = 9'},
-   hint:'Use (x − a)² + (y − b)² = r². Careful with the signs in the brackets.',
+   hint:'Put the centre and radius into the standard form of a circle’s equation. Careful with the signs inside the brackets.',
    steps:[['Substitute centre and radius',T`$(x - (${a}))^2 + (y - (${b}))^2 = (${sqrtTex(R)})^2$`],['Tidy',T`$${circleTex(a,b,R)}$`]]};
  }},
  {id:'centre-radius',name:'Centre and radius by completing the square',marks:4,gen(r){
@@ -347,14 +347,14 @@ types:[
   if(a>=b||a<=b*Math.sin(A*D))return this.gen(r);
   const B1=Math.asin(b*Math.sin(A*D)/a)/D,B2=180-B1;
   return {q:T`In triangle $ABC$, $AC = ${b}$ cm, $BC = ${a}$ cm and angle $BAC = ${A}°$. Find the two possible sizes of angle $ABC$, to 1 decimal place.`,a:{type:'list',values:[B1,B2],dp:1,show:T`${num(B1,1)}°,\ ${num(B2,1)}°`},
-   hint:'Use the sine rule to find sin B. Then remember sin B = sin(180° − B).',
+   hint:'Use the sine rule to find sin B. Then remember that an angle and 180° minus that angle have the same sine.',
    steps:[['Sine rule',T`$\dfrac{\sin B}{${b}} = \dfrac{\sin ${A}°}{${a}}$, so $\sin B = ${num(b*Math.sin(A*D)/a,4)}$`],['First angle',T`$B = ${num(B1,1)}°$`],['Second angle',T`$B = 180° - ${num(B1,1)}° = ${num(B2,1)}°$`],['Check both fit',T`$${A}° + ${num(B2,1)}° < 180°$, so both triangles are possible`]]};
  }},
  {id:'area',name:'Area of a triangle',marks:2,quick:true,gen(r){
   const a=r.int(3,15),b=r.int(3,15),C=r.int(20,150),area=0.5*a*b*Math.sin(C*D);
   if(C>=80&&C<=100)return this.gen(r);
   if(r.chance(.35)){return {q:T`Triangle $PQR$ has $PQ = ${a}$ cm, $PR = ${b}$ cm and area $${sf(area,4)}$ cm². Given that angle $QPR$ is ${C>90?'obtuse':'acute'}, find angle $QPR$ to the nearest degree.`,a:{type:'num',value:C,tol:0.6,unit:'°'},
-   hint:'Substitute into area = ½ab sin C and solve for sin C.',steps:[['Area formula',T`$${sf(area,4)} = \frac{1}{2}(${a})(${b})\sin P$`],['Solve',T`$\sin P = ${num(2*area/(a*b),4)}$`],['Pick the right angle',T`$P = ${C}°$ (it is ${C>90?'obtuse, so use 180° minus the calculator value':'acute'})`]]};}
+   hint:'Use the area formula for two sides and the angle between them, then solve for the sine of the angle.',steps:[['Area formula',T`$${sf(area,4)} = \frac{1}{2}(${a})(${b})\sin P$`],['Solve',T`$\sin P = ${num(2*area/(a*b),4)}$`],['Pick the right angle',T`$P = ${C}°$ (it is ${C>90?'obtuse, so use 180° minus the calculator value':'acute'})`]]};}
   return {q:T`Find the area of triangle $ABC$ where $CA = ${a}$ cm, $CB = ${b}$ cm and angle $ACB = ${C}°$.`,a:{type:'num',value:area,unit:'cm²'},
    hint:'Two sides and the angle between them.',steps:[['Area formula',T`$\frac{1}{2}(${a})(${b})\sin ${C}°$`],['Evaluate',T`$${sf(area,3)}$ cm² (3 s.f.)`]]};
  }},
