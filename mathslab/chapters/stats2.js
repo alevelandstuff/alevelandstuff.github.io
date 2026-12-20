@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const {F,num,sf,fixed,binomPmf,binomCdf}=MX;
-const {tableH,p4,mcFixed,sum}=window.MXS;
+const {tableH,p4,mcFixed,sum,fx}=window.MXS;
 const T=String.raw;
 const d2=v=>+v.toFixed(4);// tidy floating-point sums of probabilities
 const show=v=>num(d2(v),4);
@@ -156,19 +156,19 @@ types:[
  {id:'binom-exact',name:'Binomial: P(X = x)',marks:2,booklet:['binomDist'],gen(r){
   const n=r.int(6,20),p=r.pick([0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.6,0.7]),x=r.int(Math.max(1,Math.round(n*p)-3),Math.min(n-1,Math.round(n*p)+3)),v=binomPmf(n,p,x);
   return {q:T`$X \sim \mathrm{B}(${n}, ${p})$. Find $\mathrm{P}(X = ${x})$, giving your answer to 4 decimal places.`,a:{type:'num',value:v,tol:0.00006,show:p4(v)},hint:'Use the binomial probability formula from the booklet.',
-   steps:[['Formula',T`$\mathrm{P}(X = ${x}) = \binom{${n}}{${x}}(${p})^{${x}}(${d2(1-p)})^{${n-x}}$`],['Evaluate',T`$= ${MX.nCr(n,x)} \times ${+sf(p**x,4)} \times ${+sf((1-p)**(n-x),4)} = ${p4(v)}$`]]};
+   steps:[['Formula',T`$\mathrm{P}(X = ${x}) = \binom{${n}}{${x}}(${p})^{${x}}(${d2(1-p)})^{${n-x}}$`],['Evaluate',T`$= ${MX.nCr(n,x)} \times ${+sf(p**x,4)} \times ${+sf((1-p)**(n-x),4)} = ${p4(v)}$`],fx('Distribution','Binomial PD',[['x',x],['N',n],['p',p]],T`Press <kbd>=</kbd> to read $\mathrm{P}(X = ${x}) = ${p4(v)}$. Use this to check your working.`)]};
  }},
  {id:'binom-cumulative',name:'Binomial: cumulative probabilities',marks:2,gen(r){
   const n=r.pick([10,12,15,20,25,30]),p=r.pick([0.1,0.2,0.25,0.3,0.35,0.4,0.45,0.5]),mu=n*p,x=Math.max(1,Math.round(mu)+r.int(-3,2)),kind=r.int(0,3);
   const [txt,v,work]=kind===0?[T`X \le ${x}`,binomCdf(n,p,x),T`\mathrm{P}(X \le ${x})`]:kind===1?[T`X < ${x}`,binomCdf(n,p,x-1),T`\mathrm{P}(X \le ${x-1})`]:kind===2?[T`X \ge ${x}`,1-binomCdf(n,p,x-1),T`1 - \mathrm{P}(X \le ${x-1})`]:[T`X > ${x}`,1-binomCdf(n,p,x),T`1 - \mathrm{P}(X \le ${x})`];
   return {q:T`$X \sim \mathrm{B}(${n}, ${p})$. Find $\mathrm{P}(${txt})$, giving your answer to 4 decimal places.`,a:{type:'num',value:v,tol:0.00011,show:p4(v)},hint:'Rewrite the probability in terms of P(X ≤ something), then use your calculator or the tables.',
-   steps:[['Rewrite',T`$\mathrm{P}(${txt}) = ${work}$`],['Evaluate',T`$= ${p4(v)}$`]]};
+   steps:[['Rewrite',T`$\mathrm{P}(${txt}) = ${work}$`],fx('Distribution','Binomial CD',[['x',kind===0?x:kind===1?x-1:kind===2?x-1:x],['N',n],['p',p]],T`Press <kbd>=</kbd> to read $\mathrm{P}(X \le ${kind===0?x:kind===1?x-1:kind===2?x-1:x})$.${kind>=2?' Then subtract it from 1.':''}`),['Evaluate',T`$= ${p4(v)}$`]]};
  }},
  {id:'binom-between',name:'Binomial: probability of a range',marks:2,gen(r){
   const n=r.pick([10,12,15,20,25,30]),p=r.pick([0.2,0.25,0.3,0.4,0.5]),mu=Math.round(n*p),a=Math.max(1,mu-r.int(1,3)),b=mu+r.int(1,3),incl=[r.chance(.5),r.chance(.5)];
   const lo=incl[0]?a:a+1,hi=incl[1]?b:b-1,v=binomCdf(n,p,hi)-binomCdf(n,p,lo-1);
   return {q:T`$X \sim \mathrm{B}(${n}, ${p})$. Find $\mathrm{P}(${a} ${incl[0]?'\\le':'<'} X ${incl[1]?'\\le':'<'} ${b})$, to 4 decimal places.`,a:{type:'num',value:v,tol:0.00015,show:p4(v)},hint:'Write it as the difference of two cumulative probabilities. Check which end values are included.',
-   steps:[['Values included',`$X = ${lo}, …, ${hi}$`],['Difference',T`$\mathrm{P}(X \le ${hi}) - \mathrm{P}(X \le ${lo-1}) = ${p4(binomCdf(n,p,hi))} - ${p4(binomCdf(n,p,lo-1))} = ${p4(v)}$`]]};
+   steps:[['Values included',`$X = ${lo}, …, ${hi}$`],fx('Distribution','Binomial CD',[['x',hi],['N',n],['p',p]],T`Press <kbd>=</kbd> to read $\mathrm{P}(X \le ${hi}) = ${p4(binomCdf(n,p,hi))}$. Repeat with <b>x</b> = ${lo-1} to get $\mathrm{P}(X \le ${lo-1})$, then subtract.`),['Difference',T`$\mathrm{P}(X \le ${hi}) - \mathrm{P}(X \le ${lo-1}) = ${p4(binomCdf(n,p,hi))} - ${p4(binomCdf(n,p,lo-1))} = ${p4(v)}$`]]};
  }},
  {id:'binom-model',name:'Binomial modelling in context',marks:5,booklet:['binomDist'],gen(r){
   const C=r.pick(BINOM_CTX),p=r.pick(C.p),n=r.pick([10,12,15,20,25]),x1=Math.max(1,Math.round(n*p)+r.int(-2,1)),x2=Math.max(1,Math.round(n*p)+r.int(-3,-1)),x3=Math.min(n-1,Math.round(n*p)+r.int(1,3));

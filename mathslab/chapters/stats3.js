@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const {F,Frac,num,sf,fixed,normCdf,invPhi,binomCdf}=MX;
-const {tableH,tableV,p4,mcFixed,pmcc,correlatedPoints,sum}=window.MXS;
+const {tableH,tableV,p4,mcFixed,pmcc,correlatedPoints,sum,fx,BIG}=window.MXS;
 const BK=window.MATHS_BOOKLET;
 const T=String.raw;
 const d2=v=>+v.toFixed(4);
@@ -81,7 +81,7 @@ types:[
   const fit=pmcc(pts.map(q=>q[0]),pts.map(q=>q[1]));
   return {q:'Use your calculator to find the product moment correlation coefficient for these data, giving your answer to 3 decimal places.'+tableH([['$x$',...pts.map(q=>q[0])],['$y$',...pts.map(q=>q[1])]]),
    a:{type:'num',value:fit.r,tol:0.0011,show:fixed(fit.r,3)},hint:'Enter the data in your calculator’s two-variable statistics mode and read off r.',
-   steps:[['Calculator',`Enter the ${pts.length} pairs in two-variable (regression) mode.`],['Result',T`$r = ${fixed(fit.r,3)}$`]]};
+   steps:[fx('Statistics','2-Variable',[],`Type the ${pts.length} $x$-values into the <b>x</b> column and the ${pts.length} $y$-values into the <b>y</b> column (check each row pairs up), then press <kbd>=</kbd> after each. Open the results screen and choose the linear regression result, $y = a + bx$, then read off <b>r</b>.`),['Result',T`$r = ${fixed(fit.r,3)}$`]]};
  }},
  {id:'pmcc-meaning',name:'Interpreting the PMCC',marks:1,quick:true,gen(r){
   const Q=r.pick(PMCC_MEANING);
@@ -161,6 +161,7 @@ types:[
 
 /* ======================= 3. The normal distribution ======================= */
 const NP=BK.NORMAL_POINTS.filter(([p])=>p<0.5);
+const zCalc=(p,above)=>{const st=fx('Distribution','Inverse Normal',[['Area',above?d2(1-p):p],['σ',1],['μ',0]],`Press <kbd>=</kbd>. The answer is the $z$-value${above?` (the calculator uses the area to the left, so use $1 - ${p}$)`:''}.`);st[0]='Or use the calculator (fx-991CW)';return st;};
 const zText=(p,z,above)=>above?T`From the table, $\mathrm{P}(Z > ${z}) = ${p}$, so $z = ${z}$`:T`From the table, $\mathrm{P}(Z > ${z}) = ${p}$, so by symmetry $\mathrm{P}(Z < -${z}) = ${p}$ and $z = -${z}$`;
 const NORMAL_FACTS=[
  {q:'For a normal distribution, where are the points of inflection of the curve?',a:'At μ − σ and μ + σ.',d:['At μ only.','At μ − 2σ and μ + 2σ.','There are no points of inflection.']},
@@ -190,32 +191,32 @@ types:[
   const mu=r.int(20,80),s=r.int(2,15),a=+(mu+s*r.real(-2.2,2.2,2)).toFixed(1),less=r.chance(.5),v=less?normCdf(a,mu,s):1-normCdf(a,mu,s);
   return {q:T`$X \sim \mathrm{N}(${mu}, ${s*s})$. Find $\mathrm{P}(X ${less?'<':'>'} ${a})$, giving your answer to 4 decimal places.`,a:{type:'num',value:v,tol:0.00011,show:p4(v)},
    hint:`The second parameter is the variance, so σ = ${s}. Use your calculator's normal cumulative function.`,
-   steps:[['Standard deviation',T`$\sigma = \sqrt{${s*s}} = ${s}$`],['Calculator',T`$\mathrm{P}(X ${less?'<':'>'} ${a}) = ${p4(v)}$ (the $z$-value is $${num((a-mu)/s,4)}$)`]]};
+   steps:[['Standard deviation',T`$\sigma = \sqrt{${s*s}} = ${s}$`],fx('Distribution','Normal CD',less?[['Lower','−'+BIG],['Upper',a],['σ',s],['μ',mu]]:[['Lower',a],['Upper',BIG],['σ',s],['μ',mu]],less?`There is no lower limit, so use a hugely negative Lower value ($-10^{99}$). Press <kbd>=</kbd> to read the answer.`:`There is no upper limit, so use a hugely large Upper value ($10^{99}$). Press <kbd>=</kbd> to read the answer.`),['Answer',T`$\mathrm{P}(X ${less?'<':'>'} ${a}) = ${p4(v)}$ (the $z$-value is $${num((a-mu)/s,4)}$)`]]};
  }},
  {id:'prob-between',name:'Normal probabilities: between two values',marks:2,gen(r){
   const mu=r.int(20,80),s=r.int(2,15),a=+(mu+s*r.real(-2,0.5,2)).toFixed(1),b=+(a+s*r.real(0.5,2.5,2)).toFixed(1),v=normCdf(b,mu,s)-normCdf(a,mu,s);
   return {q:T`$X \sim \mathrm{N}(${mu}, ${s}^2)$. Find $\mathrm{P}(${a} < X < ${b})$, giving your answer to 4 decimal places.`,a:{type:'num',value:v,tol:0.00011,show:p4(v)},hint:'Use the normal cumulative function with both limits.',
-   steps:[['Calculator',T`$\mathrm{P}(${a} < X < ${b}) = ${p4(v)}$`]]};
+   steps:[fx('Distribution','Normal CD',[['Lower',a],['Upper',b],['σ',s],['μ',mu]],'Press <kbd>=</kbd> to read the answer.'),['Answer',T`$\mathrm{P}(${a} < X < ${b}) = ${p4(v)}$`]]};
  }},
  {id:'inverse',name:'Inverse normal',marks:2,gen(r){
   const mu=r.int(20,80),s=r.int(2,15),pv=r.pick([0.05,0.1,0.15,0.2,0.25,0.3,0.6,0.7,0.75,0.8,0.85,0.9,0.95,0.025,0.975]),less=r.chance(.5);
   const a=less?mu+s*invPhi(pv):mu+s*invPhi(1-pv);
   return {q:T`$X \sim \mathrm{N}(${mu}, ${s}^2)$. Find the value of $a$ such that $\mathrm{P}(X ${less?'<':'>'} a) = ${pv}$, to 3 significant figures.`,a:{type:'num',value:a,show:sf(a,3)},
    hint:less?'Use your calculator’s inverse normal with the area to the left.':'Your calculator’s inverse normal usually needs the area to the LEFT, so use 1 minus the probability.',
-   steps:[['Area to the left',T`$${less?pv:`1 - ${pv} = ${d2(1-pv)}`}$`],['Inverse normal',T`$a = ${sf(a,4)} \approx ${sf(a,3)}$`]]};
+   steps:[['Area to the left',T`$${less?pv:`1 - ${pv} = ${d2(1-pv)}`}$`],fx('Distribution','Inverse Normal',[['Area',less?pv:d2(1-pv)],['σ',s],['μ',mu]],'Press <kbd>=</kbd> to read the value. The calculator always uses the area to the <b>left</b>.'),['Answer',T`$a = ${sf(a,4)} \approx ${sf(a,3)}$`]]};
  }},
  {id:'find-sigma',name:'Finding σ using the percentage points table',marks:3,gen(r){
   const [p,z]=r.pick(NP.filter(([p])=>p>=0.005)),mu=r.int(30,80),s=r.int(3,15),above=r.chance(.5),a=+(above?mu+z*s:mu-z*s).toFixed(2);
   const sigma=Math.abs(a-mu)/z;
   return {q:T`The random variable $X \sim \mathrm{N}(${mu}, \sigma^2)$. Given that $\mathrm{P}(X ${above?'>':'<'} ${a}) = ${p}$, find $\sigma$ to 3 significant figures.`,a:{type:'num',value:sigma,show:sf(sigma,3)},
    hint:'Find the z-value for this tail probability from the percentage points table, then form an equation by standardising.',
-   steps:[['z-value',zText(p,z,above)],['Equation',T`$\dfrac{${a} - ${mu}}{\sigma} = ${above?'':'-'}${z}$`],['Solve',T`$\sigma = ${sf(sigma,3)}$`]]};
+   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`$\dfrac{${a} - ${mu}}{\sigma} = ${above?'':'-'}${z}$`],['Solve',T`$\sigma = ${sf(sigma,3)}$`]]};
  }},
  {id:'find-mu',name:'Finding μ',marks:3,gen(r){
   const [p,z]=r.pick(NP.filter(([p])=>p>=0.005)),s=r.int(2,12),mu=r.int(20,80),above=r.chance(.5),a=+(above?mu+z*s:mu-z*s).toFixed(1),muCalc=above?a-z*s:a+z*s;
   return {q:T`The random variable $X \sim \mathrm{N}(\mu, ${s*s})$. Given that $\mathrm{P}(X ${above?'>':'<'} ${a}) = ${p}$, find $\mu$ to 3 significant figures.`,a:{type:'num',value:muCalc,show:sf(muCalc,3)},
    hint:`The variance is ${s*s}, so σ = ${s}. Find the z-value for the tail probability, then form an equation.`,
-   steps:[['z-value',zText(p,z,above)],['Equation',T`$\dfrac{${a} - \mu}{${s}} = ${above?'':'-'}${z}$`],['Solve',T`$\mu = ${a} ${above?'-':'+'} ${z} \times ${s} = ${sf(muCalc,3)}$`]]};
+   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`$\dfrac{${a} - \mu}{${s}} = ${above?'':'-'}${z}$`],['Solve',T`$\mu = ${a} ${above?'-':'+'} ${z} \times ${s} = ${sf(muCalc,3)}$`]]};
  }},
  {id:'find-mu-sigma',name:'Finding μ and σ together',marks:5,gen(r){
   const [[p1,z1],[p2,z2]]=r.shuffle(NP.filter(([p])=>p>=0.01&&p<=0.3)).slice(0,2),mu=r.int(40,90),s=r.int(3,12);
@@ -223,7 +224,7 @@ types:[
   return {q:T`The heights, $X$ cm, of a type of plant are modelled by $\mathrm{N}(\mu, \sigma^2)$. ${num(p1*100,1)}% of plants are taller than ${hi} cm and ${num(p2*100,1)}% are shorter than ${lo} cm. Find $\mu$ and $\sigma$, to 3 significant figures.`,
    parts:[{label:'$\\mu =$',a:{type:'num',value:muC,show:sf(muC,3)}},{label:'$\\sigma =$',a:{type:'num',value:sigma,show:sf(sigma,3)}}],
    hint:'Write one standardising equation for each piece of information, then solve them simultaneously.',
-   steps:[['z-values',T`$\mathrm{P}(Z > ${z1}) = ${p1}$ and $\mathrm{P}(Z < -${z2}) = ${p2}$`],['Equations',T`$${hi} - \mu = ${z1}\sigma$ and $${lo} - \mu = -${z2}\sigma$`],['Subtract',T`$${num(hi-lo,2)} = ${num(z1+z2,4)}\sigma \Rightarrow \sigma = ${sf(sigma,3)}$`],['Find μ',T`$\mu = ${hi} - ${z1} \times ${sf(sigma,4)} = ${sf(muC,3)}$`]]};
+   steps:[['z-values',T`$\mathrm{P}(Z > ${z1}) = ${p1}$ and $\mathrm{P}(Z < -${z2}) = ${p2}$`],zCalc(p1,true),zCalc(p2,false),['Equations',T`$${hi} - \mu = ${z1}\sigma$ and $${lo} - \mu = -${z2}\sigma$`],['Subtract',T`$${num(hi-lo,2)} = ${num(z1+z2,4)}\sigma \Rightarrow \sigma = ${sf(sigma,3)}$`],['Find μ',T`$\mu = ${hi} - ${z1} \times ${sf(sigma,4)} = ${sf(muC,3)}$`]]};
  }},
  {id:'approx',name:'Normal approximation to the binomial',marks:5,booklet:['binomDist'],gen(r){
   const n=r.pick([50,60,80,100,120,150,200]),p=r.pick([0.35,0.4,0.45,0.5,0.55,0.6]),mu=n*p,v=n*p*(1-p),s=Math.sqrt(v);
@@ -232,7 +233,7 @@ types:[
   return {q:T`$X \sim \mathrm{B}(${n}, ${p})$. (a) Find the mean and (b) the variance of the normal distribution $Y$ that approximates $X$. (c) Use the approximation to estimate $\mathrm{P}(${txt})$, to 4 decimal places.`,
    parts:[{label:'(a) mean',a:{type:'num',value:d2(mu),show:num(mu,3)}},{label:'(b) variance',a:{type:'num',value:v,show:num(v,4)}},{label:'(c)',a:{type:'num',value:val,tol:0.0011,show:p4(val)}}],
    hint:'Use the binomial mean and variance from the booklet. Then apply a continuity correction: a whole number k stretches from k − 0.5 to k + 0.5.',
-   steps:[['Parameters',T`mean $= ${n} \times ${p} = ${num(mu,3)}$, variance $= ${n} \times ${p} \times ${d2(1-p)} = ${num(v,4)}$`],['Continuity correction',T`$\mathrm{P}(${txt}) \approx \mathrm{P}(${ytxt})$`],['Calculate',T`$Y \sim \mathrm{N}(${num(mu,3)}, ${num(v,4)})$: probability $= ${p4(val)}$`]]};
+   steps:[['Parameters',T`mean $= ${n} \times ${p} = ${num(mu,3)}$, variance $= ${n} \times ${p} \times ${d2(1-p)} = ${num(v,4)}$`],['Continuity correction',T`$\mathrm{P}(${txt}) \approx \mathrm{P}(${ytxt})$`],fx('Distribution','Normal CD',kind===2?[['Lower',lim],['Upper',BIG],['σ','√'+num(v,4)],['μ',num(mu,3)]]:[['Lower','−'+BIG],['Upper',lim],['σ','√'+num(v,4)],['μ',num(mu,3)]],'The calculator asks for the standard deviation, not the variance, so type the square root of the variance from part (b). Press <kbd>=</kbd> to read the answer.'),['Answer',T`$Y \sim \mathrm{N}(${num(mu,3)}, ${num(v,4)})$: probability $= ${p4(val)}$`]]};
  }},
  {id:'continuity',name:'Continuity corrections',marks:1,quick:true,gen(r){
   const k=r.int(15,60),kind=r.int(0,3),ops=[['X \\le','Y <',0.5],['X <','Y <',-0.5],['X \\ge','Y >',-0.5],['X >','Y >',0.5]][kind];
@@ -248,7 +249,7 @@ types:[
   return {q:T`The masses of bags of flour, in grams, are normally distributed with standard deviation ${s} g, and the mean is supposed to be ${mu0} g. A random sample of ${n} bags has mean ${xbar} g. Test, at the ${lvl} level, whether ${claim}. (a) Find $\mathrm{P}(\bar{X} ${up?'\\ge':'\\le'} ${xbar})$ assuming $\mathrm{H}_0: \mu = ${mu0}$, to 4 decimal places. (b) State the conclusion.`,
    parts:[{label:'(a)',a:{type:'num',value:pv,tol:0.00015,show:p4(pv)}},{label:'(b)',a:mcFixed([`Reject H₀: there is evidence that ${claim}.`,`Do not reject H₀: there is insufficient evidence that ${claim}.`],reject?`Reject H₀: there is evidence that ${claim}.`:`Do not reject H₀: there is insufficient evidence that ${claim}.`)}],
    hint:'Under H₀, the sample mean is normal with the same mean and variance σ²/n (see the booklet).',
-   steps:[['Hypotheses',T`$\mathrm{H}_0: \mu = ${mu0}$, $\mathrm{H}_1: \mu ${up?'>':'<'} ${mu0}$`],['Sample mean',T`$\bar{X} \sim \mathrm{N}\left(${mu0}, \frac{${s}^2}{${n}}\right)$, standard deviation $\frac{${s}}{\sqrt{${n}}} = ${num(se,4)}$`],['Probability',T`$\mathrm{P}(\bar{X} ${up?'\\ge':'\\le'} ${xbar}) = ${p4(pv)}$`],['Conclusion',T`$${p4(pv)} ${reject?'<':'>'} ${alpha}$: ${reject?'reject':'do not reject'} $\mathrm{H}_0$. There is ${reject?'':'in'}sufficient evidence at the ${lvl} level that ${claim}.`]]};
+   steps:[['Hypotheses',T`$\mathrm{H}_0: \mu = ${mu0}$, $\mathrm{H}_1: \mu ${up?'>':'<'} ${mu0}$`],['Sample mean',T`$\bar{X} \sim \mathrm{N}\left(${mu0}, \frac{${s}^2}{${n}}\right)$, standard deviation $\frac{${s}}{\sqrt{${n}}} = ${num(se,4)}$`],fx('Distribution','Normal CD',up?[['Lower',xbar],['Upper',BIG],['σ',`${s}÷√${n}`],['μ',mu0]]:[['Lower','−'+BIG],['Upper',xbar],['σ',`${s}÷√${n}`],['μ',mu0]],`Here $\\sigma$ is the standard deviation of the <b>sample mean</b>, $${s}\\div\\sqrt{${n}}$: type it as a fraction. Press <kbd>=</kbd> to read the answer.`),['Probability',T`$\mathrm{P}(\bar{X} ${up?'\\ge':'\\le'} ${xbar}) = ${p4(pv)}$`],['Conclusion',T`$${p4(pv)} ${reject?'<':'>'} ${alpha}$: ${reject?'reject':'do not reject'} $\mathrm{H}_0$. There is ${reject?'':'in'}sufficient evidence at the ${lvl} level that ${claim}.`]]};
  }},
  {id:'facts',name:'Properties of the normal distribution',marks:1,quick:true,gen(r){
   const Q=r.pick(NORMAL_FACTS);
