@@ -23,7 +23,14 @@ function correlatedPoints(r,count,rho,xLo,xHi,yLo,yHi){
  const vLo=Math.min(...ys),vHi=Math.max(...ys);
  return xs.map((x,i)=>[+x.toFixed(1),+(yLo+(ys[i]-vLo)/(vHi-vLo||1)*(yHi-yLo)).toFixed(1)]);
 }
-window.MXS={tableH,tableV,p4,mcFixed,pmcc,correlatedPoints,sum};
+/* Calculator step for the Casio fx-991CW: names the app, the calculation type and every field to fill in.
+ * app: menu app name; kind: calculation type; fields: [[label, value], ...]; after: what to read off / do next. */
+const fx=(app,kind,fields,after)=>['Calculator (fx-991CW)',
+ '<div class="calc-keys"><div>Press <kbd>MENU</kbd> and open <b>'+app+'</b>.</div>'+(kind?'<div>Choose <b>'+kind+'</b>.</div>':'')
+ +(fields.length?'<div>Fill in the boxes: '+fields.map(f=>'<span class="calc-field">'+f[0]+' = <b>'+f[1]+'</b></span>').join(' ')+'</div>':'')
+ +'<div>'+after+'</div></div>'];
+const BIG='1×10<sup>99</sup>';
+window.MXS={tableH,tableV,p4,mcFixed,pmcc,correlatedPoints,sum,fx,BIG};
 
 /* ======================= 1. Data collection ======================= */
 const METHODS=['Simple random sampling','Systematic sampling','Stratified sampling','Quota sampling','Opportunity sampling'];
