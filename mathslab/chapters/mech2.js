@@ -20,12 +20,14 @@ function rodFig(L,ends,supports,loads,strings=[]){
 function inclineFig(deg,label='θ',force=''){
  const a=deg*D,x0=30,y0=175,base=Math.min(270,150/Math.tan(a)),hgt=base*Math.tan(a),x1=x0+base,y1=y0-hgt;
  const dir=[Math.cos(a),-Math.sin(a)],nrm=[-Math.sin(a),-Math.cos(a)],at=(f,along,out)=>[x0+base*f+along*dir[0]+out*nrm[0],y0-hgt*f+along*dir[1]+out*nrm[1]];
+ // Small angles leave little room inside the angle, so the label (and arc) move further out.
+ const labelR=Math.max(50,18/Math.tan(a)),arcR=Math.max(36,labelR-16);
  const box=[at(.45,0,0),at(.45,30,0),at(.45,30,24),at(.45,0,24)].map(q=>q.map(v=>+v.toFixed(1)));
  const arrowStart=at(.45,30,12),arrowEnd=at(.45,72,12);
  return MX.diagram({w:340,h:190,label:'Inclined plane',polys:[{pts:[[x0,y0],[x1,y0],[x1,y1]]},{pts:box}],
-  paths:[[`M${x0+36} ${y0} A36 36 0 0 0 ${(x0+36*Math.cos(a)).toFixed(1)} ${(y0-36*Math.sin(a)).toFixed(1)}`]],
+  paths:[[`M${(x0+arcR).toFixed(1)} ${y0} A${arcR.toFixed(1)} ${arcR.toFixed(1)} 0 0 0 ${(x0+arcR*Math.cos(a)).toFixed(1)} ${(y0-arcR*Math.sin(a)).toFixed(1)}`]],
   lines:force?[[...arrowStart,...arrowEnd].map(v=>+v.toFixed(1)).concat(['fig-seg',true])]:[],
-  text:[[(x0+50*Math.cos(a/2)).toFixed(1),(y0-50*Math.sin(a/2)+5).toFixed(1),label],...(force?[[(arrowEnd[0]+8).toFixed(1),(arrowEnd[1]-6).toFixed(1),force,'start']]:[])]});
+  text:[[(x0+labelR*Math.cos(a/2)).toFixed(1),(y0-labelR*Math.sin(a/2)+5).toFixed(1),label],...(force?[[(arrowEnd[0]+8).toFixed(1),(arrowEnd[1]-6).toFixed(1),force,'start']]:[])]});
 }
 function stringsFig(al,be,m){
  const cx=170,cy=120,L=95;
@@ -43,7 +45,7 @@ function hingeFig(ang,withLoad){
  const ax=40,ay=130,bx=280,top=ay-(bx-ax)*Math.tan(ang*D);
  return MX.diagram({w:340,h:200,label:'Rod hinged to a wall',polys:[{pts:[[30,10],[40,10],[40,190],[30,190]]}],
   lines:[[ax,ay,bx,ay,'fig-curve c0'],[bx,ay,ax,+Math.max(top,12).toFixed(1)],...(withLoad?[[bx,ay,bx,ay+40]]:[])],circles:[[ax,ay,4],...(withLoad?[[bx,ay+46,6]]:[])],
-  text:[[ax+8,ay+18,'A','start'],[bx,ay+(withLoad?72:20),'B'],[bx-44,ay-8,ang+'°']]});
+  text:[[ax+8,ay+18,'A','start'],[bx+10,ay+16,'B','start'],[bx-44,ay-8,ang+'°']]});
 }
 function trajectoryFig(u,deg,h=0,wall=null){
  const a=deg*D,ux=u*Math.cos(a),uy=u*Math.sin(a),tf=(uy+Math.sqrt(uy*uy+2*g*h))/g,R=ux*tf,H=h+uy*uy/(2*g);
@@ -58,7 +60,7 @@ learn:[
  {t:'formula',name:'Moment',tex:T`\text{moment} = F \times d_{\perp}`,mem:true},
  {t:'note',h:'Equilibrium of a rigid body',b:T`<p>A rigid body is in equilibrium when</p><ul><li>the resultant force is zero (resolve up = down, left = right), and</li><li>the resultant moment about <b>any</b> point is zero (clockwise = anticlockwise).</li></ul><p>Take moments about a point where an unknown force acts, to remove it from the equation. A <b>uniform</b> rod’s weight acts at its midpoint.</p>`},
  {t:'explore',title:'Plank on two supports',params:[{id:'c',label:'support C (m from A)',min:0,max:2.5,step:0.1,value:0.5},{id:'d',label:'support D (m from A)',min:3.5,max:6,step:0.1,value:5},{id:'m',label:'load mass (kg)',min:0,max:40,step:1,value:15},{id:'p',label:'load position (m from A)',min:0,max:6,step:0.1,value:5.6}],view:[-0.5,6.5,-3,3],
-  plot:p=>{const M=20,L=6;const RD=(M*g*(L/2-p.c)+p.m*g*(p.p-p.c))/(p.d-p.c),RC=(M+p.m)*g-RD;return {view:[-0.5,6.5,-3,3],grid:false,axes:false,segs:[[0,0.15,6,0.15],[0,-0.15,6,-0.15],[0,0.15,0,-0.15],[6,0.15,6,-0.15],[p.c,-0.15,p.c-0.2,-0.7],[p.c,-0.15,p.c+0.2,-0.7],[p.c-0.2,-0.7,p.c+0.2,-0.7],[p.d,-0.15,p.d-0.2,-0.7],[p.d,-0.15,p.d+0.2,-0.7],[p.d-0.2,-0.7,p.d+0.2,-0.7],[p.p,-0.15,p.p,-1.8,'red'],[3,-0.15,3,-1.4,'blue']],text:[[0,0.5,'A'],[6,0.5,'B'],[p.c,-1.1,'C'],[p.d,-1.1,'D'],[p.p,-2.2,p.m+' kg'],[3,-1.8,'20 kg']]};},
+  plot:p=>{const M=20,L=6;const RD=(M*g*(L/2-p.c)+p.m*g*(p.p-p.c))/(p.d-p.c),RC=(M+p.m)*g-RD;return {view:[-0.5,6.5,-3,3],grid:false,axes:false,segs:[[0,0.15,6,0.15],[0,-0.15,6,-0.15],[0,0.15,0,-0.15],[6,0.15,6,-0.15],[p.c,-0.15,p.c-0.2,-0.7],[p.c,-0.15,p.c+0.2,-0.7],[p.c-0.2,-0.7,p.c+0.2,-0.7],[p.d,-0.15,p.d-0.2,-0.7],[p.d,-0.15,p.d+0.2,-0.7],[p.d-0.2,-0.7,p.d+0.2,-0.7],[p.p,-0.15,p.p,-1.8,'red'],[3,-0.15,3,-1.4,'blue']],text:[[0,0.5,'A'],[6,0.5,'B'],[p.c,-1.1,'C'],[p.d,-1.1,'D'],[p.p+0.12,-2.1,p.m+' kg','start'],[2.88,-1.7,'20 kg','end']]};},
   readout:p=>{const M=20,L=6;const RD=(M*g*(L/2-p.c)+p.m*g*(p.p-p.c))/(p.d-p.c),RC=(M+p.m)*g-RD;return T`A uniform 20 kg plank, 6 m long.<br>$R_C = ${num(RC,1)}$ N, $R_D = ${num(RD,1)}$ N`+(RC<0||RD<0?'<br><b>A negative reaction is impossible: the plank tilts.</b>':RC<1e-6||RD<1e-6?'<br><b>On the point of tilting.</b>':'');},
   note:'Move the load beyond D: R_C falls. When R_C reaches 0, the plank is about to tilt about D.'},
  {t:'note',h:'Tilting',b:T`<p>When a rod is <b>on the point of tilting</b> about a support, the reaction at the <b>other</b> support is zero. Take moments about the pivot it tilts about.</p>`},
