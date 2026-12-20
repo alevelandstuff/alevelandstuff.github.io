@@ -68,10 +68,12 @@ function num(x,dp=4){
 // Significant figures, never in exponent form.
 function sf(x,n=3){
  if(x===0)return '0';
- const mag=Math.floor(Math.log10(Math.abs(x)));
+ // Round first, then size the decimal places from the rounded value, so 9.9999 → 10.0 (not 10.00).
+ const v=Number((x*(1+1e-13)).toPrecision(n));
+ if(v===0)return '0';
+ const mag=Math.floor(Math.log10(Math.abs(v))+1e-12);
  const dp=Math.max(0,n-1-mag);
- const v=round(x,dp);
- if(dp===0){const p=10**(mag-n+1);return String(Math.round(x/p)*p);}
+ if(dp===0)return String(v);
  return v.toFixed(dp);
 }
 const fixed=(x,dp)=>round(x,dp).toFixed(dp);
