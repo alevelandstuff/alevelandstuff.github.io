@@ -331,6 +331,9 @@ const NAV=[['lessons','book','Lessons','Lessons'],['challenges','target','Challe
 
 function currentRoute(){const [page,id]=location.hash.replace(/^#\/?/,'').split('/');return {page:page||'lessons',id:id?decodeURIComponent(id):null};}
 function navigate(path){if(location.hash==='#/'+path)render();else location.hash='#/'+path;}
+// Slide direction follows the lab's order: pages further along slide in from the right (motion.js).
+function routeRank(){const {page,id}=currentRoute();const list=page==='lesson'?LESSONS:page==='challenge'?CHALLENGES:null;return ['lessons','lesson','challenges','challenge','playground','progress'].indexOf(page)*10000+(list?1+list.findIndex(item=>item.id===id):0);}
+const swapView=(element,update,options)=>window.Motion?window.Motion.swap(element,update,options):update();
 
 function shell(content,activePage){
  if(!$('.shell')){
@@ -338,7 +341,8 @@ function shell(content,activePage){
  }
  $('#top-right').innerHTML=Account.markup()+'<a class="small-link" href="https://www.aqa.org.uk/subjects/computer-science/a-level/computer-science-7517/specification" target="_blank" rel="noopener">AQA specification ↗</a>';
  document.querySelectorAll('.nav [data-nav]').forEach(a=>{const on=a.dataset.nav===activePage;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#content').innerHTML=content+'<footer class="footer">Uses only the AQA A-level Paper 2 instruction set. Registers and memory hold 8-bit values (0–255) in this simulator.'+(!storageOK?' · Your latest progress couldn’t be saved. It will try again as you keep going.':'')+'</footer>';
+ const contentArea=$('#content');
+ swapView(contentArea,()=>{contentArea.innerHTML=content+'<footer class="footer">Uses only the AQA A-level Paper 2 instruction set. Registers and memory hold 8-bit values (0–255) in this simulator.'+(!storageOK?' · Your latest progress couldn’t be saved. It will try again as you keep going.':'')+'</footer>';},{key:routeRank()+'|'+(lessonChoice?lessonChoice.id+':'+lessonChoice.mode:''),rank:routeRank()});
 }
 
 let lessonQuery='',lessonLevel='All';
@@ -517,11 +521,14 @@ function successBanner(kind,task,already){
 let lastRoute='';
 function render(){
  const {page,id}=currentRoute(),routeKey=page+'/'+(id||'');
- if(routeKey!==lastRoute){lessonChoice=null;helpState={key:null,hints:0,solution:false};lastRoute=routeKey;window.scrollTo(0,0);}
+ const routeChanged=routeKey!==lastRoute;
+ if(routeChanged){lessonChoice=null;helpState={key:null,hints:0,solution:false};lastRoute=routeKey;}
  if(page==='lesson')Pages.lesson(id);
  else if(page==='challenge')Pages.challenge(id);
  else if(['lessons','challenges','playground','progress'].includes(page))Pages[page]();
  else Pages.lessons();
+ // Back to the top once the new page is in place, so the old one slides away from where the reader was.
+ if(routeChanged)window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',render);
 

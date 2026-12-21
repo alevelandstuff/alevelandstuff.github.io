@@ -1,0 +1,80 @@
+/* Shared motion for every lab: page transitions, toasts and small reveals.
+   motion.js does the view swaps; this file holds the CSS-only parts.
+   Load it after a lab's own stylesheet so these rules take priority. */
+:root{--motion-ease-out:cubic-bezier(.22,1,.36,1);--motion-ease-in:cubic-bezier(.4,0,.9,.4)}
+
+/* The copy of an outgoing view while it slides away (see motion.js). */
+.motion-ghost{position:fixed;top:0;height:100vh;z-index:20;pointer-events:none;overflow:hidden;contain:layout paint}
+
+/* ---------- Between labs: the whole page slides and fades ---------- */
+@view-transition{navigation:auto}
+
+@keyframes motion-page-out{to{opacity:0;translate:-48px 0}}
+@keyframes motion-page-in{from{opacity:0;translate:48px 0}}
+@keyframes motion-page-out-back{to{opacity:0;translate:48px 0}}
+@keyframes motion-page-in-back{from{opacity:0;translate:-48px 0}}
+@keyframes motion-fade-in{from{opacity:0}}
+@keyframes motion-rise-in{from{opacity:0;translate:0 18px}}
+@keyframes motion-drop-in{from{opacity:0;translate:0 -10px}}
+@keyframes motion-toast-in{from{opacity:0;translate:0 18px;scale:.96}}
+
+@media (prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:motion-page-out .24s cubic-bezier(.4,0,.9,.4) both}
+ ::view-transition-new(root){animation:motion-page-in .5s cubic-bezier(.22,1,.36,1) .04s both}
+ html:active-view-transition-type(motion-back)::view-transition-old(root){animation-name:motion-page-out-back}
+ html:active-view-transition-type(motion-back)::view-transition-new(root){animation-name:motion-page-in-back}
+
+ /* ---------- Signing in ---------- */
+ /* The loading message fades in after a beat, so a fast load never flashes it. */
+ .account-splash-inner{animation:motion-fade-in .45s var(--motion-ease-out) .2s both}
+ .account-card>*{animation:motion-rise-in .6s var(--motion-ease-out) both}
+ .account-card>:nth-child(2){animation-delay:.04s}.account-card>:nth-child(3){animation-delay:.08s}
+ .account-card>:nth-child(4){animation-delay:.12s}.account-card>:nth-child(n+5){animation-delay:.16s}
+
+ /* ---------- Lab picker ---------- */
+ .lab-home-header{animation:motion-drop-in .5s var(--motion-ease-out) both}
+ .lab-home-content>.eyebrow,.lab-home-content>h1,.lab-home-lead,.lab-group-heading,.lab-home-note{animation:motion-rise-in .6s var(--motion-ease-out) both}
+ .lab-home-content>h1{animation-delay:.05s}
+ .lab-home-lead{animation-delay:.1s}
+ .lab-group-heading{animation-delay:.14s}
+ .lab-group+.lab-group .lab-group-heading{animation-delay:.3s}
+ .lab-home-note{animation-delay:.5s}
+ .lab-pick{animation:motion-rise-in .65s var(--motion-ease-out) both;animation-delay:calc(var(--motion-group-delay,.18s) + var(--motion-order,0) * 60ms)}
+ .lab-group+.lab-group{--motion-group-delay:.34s}
+ .lab-pick:nth-child(2){--motion-order:1}.lab-pick:nth-child(3){--motion-order:2}.lab-pick:nth-child(4){--motion-order:3}.lab-pick:nth-child(n+5){--motion-order:4}
+ .lab-pick-action>span{display:inline-block;transition:translate .3s var(--motion-ease-out)}
+ .lab-pick:hover .lab-pick-action>span,.lab-pick:focus-visible .lab-pick-action>span{translate:4px -4px}
+
+ /* ---------- Toasts slide up and fade in (they slide back down on the way out) ---------- */
+ .toast{animation:motion-toast-in .42s var(--motion-ease-out) both}
+
+ /* ---------- Revision labs (Maths, Physics, CS) ---------- */
+ .chapter-grid>.ch-card{animation:motion-rise-in .55s var(--motion-ease-out) both;animation-delay:calc(var(--motion-order,0) * 45ms)}
+ .chapter-grid>.ch-card:nth-child(2){--motion-order:1}.chapter-grid>.ch-card:nth-child(3){--motion-order:2}.chapter-grid>.ch-card:nth-child(4){--motion-order:3}
+ .chapter-grid>.ch-card:nth-child(5){--motion-order:4}.chapter-grid>.ch-card:nth-child(6){--motion-order:5}.chapter-grid>.ch-card:nth-child(7){--motion-order:6}
+ .chapter-grid>.ch-card:nth-child(n+8){--motion-order:7}
+ .solution,.hint-box,.done-banner,.summary{animation:motion-rise-in .45s var(--motion-ease-out) both}
+ .summary .big{animation:motion-rise-in .6s var(--motion-ease-out) .1s both}
+ .summary .result-row{animation:motion-rise-in .45s var(--motion-ease-out) both}
+ .summary .result-row:nth-child(2){animation-delay:.04s}.summary .result-row:nth-child(3){animation-delay:.08s}.summary .result-row:nth-child(4){animation-delay:.12s}
+ .summary .result-row:nth-child(n+5){animation-delay:.16s}
+
+ /* ---------- Programming labs (C#, C, Assembly, ML) ---------- */
+ .success{animation:motion-rise-in .5s var(--motion-ease-out) both}
+ .help .hint:has(+ .help-actions),.help .solution{animation:motion-rise-in .42s var(--motion-ease-out) both}
+ .lesson-choice-card{animation:motion-rise-in .5s var(--motion-ease-out) both}
+
+ /* ---------- Gentle state changes where a lab has none of its own ---------- */
+ :where(.nav a,.nav button,.tabs a,.unit-tab,.type-chip,.chip,.chip-btn,.difficulty-chip){transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+
+ /* ---------- Fold-outs open and close smoothly where the browser can animate to auto height ---------- */
+ @supports (interpolate-size:allow-keywords) and selector(::details-content){
+  details{interpolate-size:allow-keywords}
+  details::details-content{height:0;opacity:0;overflow:clip;transition:height .38s var(--motion-ease-out),opacity .3s ease,content-visibility .38s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+ }
+}
+
+@media (prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
