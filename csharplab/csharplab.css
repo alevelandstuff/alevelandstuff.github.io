@@ -163,3 +163,7 @@ select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;backgrou
  .difficulty-bars{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.lesson-row,.challenge-card,.btn{transition:none}.lesson-row:hover,.challenge-card:hover,.btn:hover{transform:none}.compiler-status.loading i{animation:none}}
+
+.lesson-choice{background:#fff;border:1px solid var(--line,#e3e0ee);border-radius:16px;padding:28px;max-width:720px;margin:8px auto}.lesson-choice h2{font-size:20px;margin-bottom:6px}.lesson-choice>p{color:var(--muted,#6b6880);margin-bottom:18px}
+.lesson-choice-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lesson-choice-card{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;background:#faf9fd;border:1px solid var(--line,#e3e0ee);border-radius:12px;padding:18px;cursor:pointer}.lesson-choice-card:hover,.lesson-choice-card:focus-visible{border-color:var(--accent,#6c4de6);box-shadow:0 0 0 3px rgba(108,77,230,.15);outline:none}.lesson-choice-card b{font-size:16px}.lesson-choice-card span{font-size:13px;color:var(--muted,#6b6880)}

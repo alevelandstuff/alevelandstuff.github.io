@@ -454,8 +454,9 @@ const Pages={
   const lesson=LESSONS.find(l=>l.id===id);if(!lesson){navigate('lessons');return;}
   progress.lastLesson=id;persist();
   document.title=lesson.title+' · C Lab';
+  if(lessonDone(id)&&lessonChoice?.id!==id){lessonChooser(lesson);return;}
   const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit),previous=LESSONS[index-1],next=LESSONS[index+1];
-  const done=lessonDone(id);
+  const done=lessonDone(id)&&lessonChoice?.mode!=='redo';
   shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+(done?'<span class="done-badge">✓ Complete</span>':'')+'</div>'+
    '<div class="task-layout"><div class="brief"><details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
    '<article class="task-card'+(done?' solved':'')+'" id="task-card"><div class="label">Your task</div><div class="task-text">'+lesson.task+'</div><div id="success-slot">'+(done?successBanner('lesson',lesson,true):'')+'</div><div id="help-slot">'+helpBlock('lesson',lesson)+'</div></article>'+
@@ -573,6 +574,14 @@ function learnBlocks(blocks){
  }).join('');
 }
 
+function lessonChooser(lesson){
+ const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit);
+ const hasCode=progress.code['lesson:'+lesson.id]!=null;
+ shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div><span class="done-badge">✓ Complete</span></div>'+
+  '<section class="lesson-choice"><h2>You’ve already completed this lesson</h2><p>What would you like to do?</p><div class="lesson-choice-options">'+
+  '<button type="button" class="lesson-choice-card" data-lesson-view><b>See my completed code</b><span>Open the lesson with the code you saved'+(hasCode?'':' (none was saved, so you’ll see the starting code)')+'.</span></button>'+
+  '<button type="button" class="lesson-choice-card" data-lesson-redo><b>Reset and do it again</b><span>Clear your saved code and start from scratch. You keep your completion and XP.</span></button></div></section></div>','lessons');
+}
 function helpBlock(kind,task){
  const key=kind+':'+task.id,hints=task.hints||[],shown=helpState.key===key?helpState.hints:0;
  const solved=kind==='lesson'?lessonDone(task.id):challengeSolved(task.id);
@@ -584,6 +593,8 @@ function helpBlock(kind,task){
   (solutionOpen?'<div class="solution"><div class="code-caption">Model solution</div>'+staticCode(task.solution)+'<p class="small">There’s nearly always more than one good answer. If yours passes every test, it’s right.</p></div>':'')+'</div>';
 }
 let helpState={key:null,hints:0,solution:false};
+let lessonChoice=null; // {id,mode:'view'|'redo'} - how a completed lesson was opened this visit
+
 
 function successBanner(kind,task,already){
  if(kind==='lesson'){
@@ -615,7 +626,7 @@ let lastRoute='';
 function render(){
  const {page,id}=currentRoute();
  const routeKey=page+'/'+(id||'');
- if(routeKey!==lastRoute){helpState={key:null,hints:0,solution:false};lastRoute=routeKey;window.scrollTo(0,0);}
+ if(routeKey!==lastRoute){lessonChoice=null;helpState={key:null,hints:0,solution:false};lastRoute=routeKey;window.scrollTo(0,0);}
  if(Compiler.busy)Compiler.stop();
  if(page==='lesson')Pages.lesson(id);
  else if(page==='challenge')Pages.challenge(id);
@@ -628,6 +639,8 @@ document.addEventListener('click',event=>{
  const button=event.target.closest?.('button');if(!button||button.disabled)return;
  const data=button.dataset;
  if(data.action){Workspace.action(data.action);return;}
+ if(data.lessonView!==undefined){lessonChoice={id:currentRoute().id,mode:'view'};Pages.lesson(lessonChoice.id);return;}
+ if(data.lessonRedo!==undefined){const id=currentRoute().id;if(!confirm('Reset this lesson? Your saved code for it will be replaced with the starting code.'))return;delete progress.code['lesson:'+id];persist();lessonChoice={id,mode:'redo'};Pages.lesson(id);return;}
  if(data.lessonLevel){lessonLevel=data.lessonLevel;Pages.lessons();return;}
  if(data.difficulty){if(data.difficulty==='clear')challengeFilters.difficulties.clear();else{const d=Number(data.difficulty);challengeFilters.difficulties.has(d)?challengeFilters.difficulties.delete(d):challengeFilters.difficulties.add(d);}Pages.challenges();return;}
  if(data.randomChallenge!==undefined){const pool=filteredChallenges().filter(c=>!challengeSolved(c.id));const pick=(pool.length?pool:CHALLENGES)[Math.floor(Math.random()*(pool.length||CHALLENGES.length))];navigate('challenge/'+pick.id);return;}
