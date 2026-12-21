@@ -29,7 +29,7 @@ const pct=(a,b)=>b?Math.round(100*a/b):0;
  * Progress
  * ========================================================================= */
 const fresh=()=>({v:1,xp:0,answered:0,correct:0,streak:{count:0,best:0,last:null},daily:{date:null,count:0},goal:10,
- lessons:{},types:{},tests:{},blitzBest:0,sortBest:0,cards:{},last:null,sound:true,unit:UNITS[0].id});
+ lessons:{},types:{},tests:{},blitzBest:0,sortBest:0,cards:{},masteryXP:0,lessonMastery:{},last:null,sound:true,unit:UNITS[0].id});
 let progress=fresh(),storageOK=true;
 function persist(){try{Account.save(progress);}catch{}}
 function mergeProgress(cloud,local){
@@ -38,7 +38,13 @@ function mergeProgress(cloud,local){
  for(const [k,v] of Object.entries(a.types||{})){const w=types[k];types[k]=w?{m:Math.max(v.m||0,w.m||0),c:(v.c||0)+(w.c||0),w:(v.w||0)+(w.w||0)}:v;}
  const tests={...b.tests};for(const [k,v] of Object.entries(a.tests||{}))tests[k]=!tests[k]||v.best>=tests[k].best?v:tests[k];
  return {...b,...a,xp:Math.max(a.xp,b.xp),answered:Math.max(a.answered,b.answered),correct:Math.max(a.correct,b.correct),
+  masteryXP:Math.max(a.masteryXP||0,b.masteryXP||0),lessonMastery:mergeLessonMastery(a.lessonMastery,b.lessonMastery),
   lessons:{...b.lessons,...a.lessons},types,tests,cards:{...b.cards,...a.cards},blitzBest:Math.max(a.blitzBest,b.blitzBest),sortBest:Math.max(a.sortBest,b.sortBest)};
+}
+function mergeLessonMastery(cloud={},local={}){
+ const merged={...local};
+ for(const [k,v] of Object.entries(cloud)){const w=merged[k];merged[k]=w?{days:Math.max(v.days||0,w.days||0),last:[v.last,w.last].filter(Boolean).sort().pop()||null}:v;}
+ return merged;
 }
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function todayCount(){return progress.daily.date===dayKey()?progress.daily.count:0;}
@@ -74,14 +80,37 @@ function chapterStars(ch){
 const starsHTML=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+[0,1,2].map(i=>'<span class="'+(i<n?'on':'')+'">★</span>').join('')+'</span>';
 const dotsHTML=m=>'<span class="dots" aria-label="Mastery '+m+' of 3">'+[0,1,2].map(i=>'<i class="'+(i<m?'on':'')+'"></i>').join('')+'</span>';
 
+/* Lesson mastery: marking a learned lesson as revised again, on a later day, earns half the lesson's XP as mastery XP.
+   Each different day counts: 1 day Learned ●○○, 2 days Revised ●●○, 3 or more days Mastered ●●●. */
+const LESSON_XP=20,LESSON_MASTERY_XP=LESSON_XP/2;
+const LESSON_RANKS=['Not learned','Learned','Revised','Mastered'];
+const lessonRecord=chId=>progress.lessonMastery[chId]||(progress.lessons[chId]?{days:1,last:null}:null);
+const lessonRank=chId=>Math.min(3,lessonRecord(chId)?.days||0);
+const lessonRevisableToday=chId=>{const r=lessonRecord(chId);return !!r&&r.last!==dayKey();};
+function lessonBanner(ch){
+ const learned=progress.lessons[ch.id],rank=lessonRank(ch.id),record=lessonRecord(ch.id);
+ if(!learned)return '<div class="done-banner"><div><b>Finished the lesson?</b><div class="learn-note">Mark it as learned for your first star and '+LESSON_XP+' XP. Revise it again on later days for +'+LESSON_MASTERY_XP+' mastery XP each time.</div></div><div class="btn-row"><button type="button" class="btn good" data-learned>Mark as learned</button><a class="btn light" href="#/c/'+ch.id+'/practise">Start practising →</a></div></div>';
+ const ready=lessonRevisableToday(ch.id);
+ const note=ready?'Come back to it on a later day? Revise it, then mark it for <b>+'+LESSON_MASTERY_XP+' mastery XP</b>'+(rank<3?' and reach '+LESSON_RANKS[rank+1]:'')+'.'
+  :(record.days>1?'Mastery XP earned for this lesson today. ':'')+'Revise it again tomorrow for <b>+'+LESSON_MASTERY_XP+' mastery XP</b>'+(rank<3?' and reach '+LESSON_RANKS[rank+1]:'')+'.';
+ return '<div class="done-banner"><div><b class="lesson-rank">Lesson '+LESSON_RANKS[rank].toLowerCase()+' '+dotsHTML(rank)+'</b><div class="learn-note">'+note+' Keep practising every question type for your other stars.</div></div><div class="btn-row">'+(ready?'<button type="button" class="btn mastery" data-revised>Revised it again · +'+LESSON_MASTERY_XP+' mastery XP</button>':'')+'<a class="btn light" href="#/c/'+ch.id+'/practise">Start practising →</a></div></div>';
+}
+function reviseLesson(ch,anchor){
+ if(!lessonRevisableToday(ch.id))return;
+ const record={...lessonRecord(ch.id)};record.days++;record.last=dayKey();
+ progress.lessonMastery[ch.id]=record;progress.masteryXP+=LESSON_MASTERY_XP;touchStreak();persist();
+ addXP(LESSON_MASTERY_XP,anchor,'mastery XP');
+ toast(record.days===3?'★ Lesson mastered: '+ch.title:'Lesson revised: now '+LESSON_RANKS[lessonRank(ch.id)].toLowerCase()+' '+'●'.repeat(lessonRank(ch.id))+'○'.repeat(3-lessonRank(ch.id)),record.days===3?'mastery':'');
+}
+
 /* XP and levels */
 const LEVEL_TITLES=LAB.levelTitles;
 const xpFor=level=>50*level*(level-1);
 function levelOf(xp){let L=1;while(xp>=xpFor(L+1))L++;const base=xpFor(L),next=xpFor(L+1);return {level:L,title:LEVEL_TITLES[Math.min(L-1,LEVEL_TITLES.length-1)],into:xp-base,need:next-base};}
-function addXP(amount,anchor){
+function addXP(amount,anchor,label='XP'){
  amount=Math.max(0,Math.round(amount));if(!amount)return;
  const before=levelOf(progress.xp).level;progress.xp+=amount;persist();
- if(anchor){const r=anchor.getBoundingClientRect();const pop=document.createElement('div');pop.className='xp-pop';pop.textContent='+'+amount+' XP';pop.style.left=(r.left+r.width/2)+'px';pop.style.top=(r.top-6)+'px';document.body.append(pop);setTimeout(()=>pop.remove(),1200);}
+ if(anchor){const r=anchor.getBoundingClientRect();const pop=document.createElement('div');pop.className='xp-pop'+(label==='XP'?'':' mastery');pop.textContent='+'+amount+' '+label;pop.style.left=(r.left+r.width/2)+'px';pop.style.top=(r.top-6)+'px';document.body.append(pop);setTimeout(()=>pop.remove(),1200);}
  const after=levelOf(progress.xp);
  if(after.level>before){Sound.level();toast('Level up! You’re now level '+after.level+': '+after.title,'level');Confetti?.burst?.();}
  updateSideCard();
@@ -319,7 +348,9 @@ function parseRoute(){
 }
 function render(){
  clearTimers();route=parseRoute();
- if(!$('#content'))shell();
+ /* Each page gets a fresh #content, so click handlers from pages visited earlier can't fire again
+    (they used to pile up: marking one lesson as learned also marked every lesson visited before it). */
+ if(!$('#content'))shell();else{const old=$('#content');old.replaceWith(old.cloneNode(false));}
  const views={home:viewHome,chapter:viewChapter,mixed:viewMixed,blitz:viewBlitz,cards:viewCards,sort:viewSort,ref:viewRef,progress:viewProgress};
  (views[route.name]||viewHome)();
  document.title=(route.name==='chapter'?route.ch.title+' · ':'')+LAB.name+' — '+LAB.titleTail;
@@ -345,14 +376,14 @@ function viewHome(){
  const chapters=CHAPTERS.filter(c=>c.unit===unit.id);
  const unitCard=ch=>{
   const stars=chapterStars(ch),m=chapterMastery(ch);
-  return '<a class="ch-card'+(stars===3?' done':'')+'" href="#/c/'+ch.id+'"><span class="ch-year">'+(LAB.yearLabel?LAB.yearLabel(ch):(ch.year===1?'YEAR 1':'YEAR 2'))+'</span><span class="ch-num">'+ch.num+'</span><h3>'+esc(ch.title)+'</h3><p>'+esc(ch.blurb)+'</p><div class="minibar"><i style="width:'+Math.round(100*m)+'%"></i></div><div class="ch-meta"><span>'+ch.types.length+' question types</span>'+starsHTML(stars)+'</div></a>';
+  return '<a class="ch-card'+(stars===3?' done':'')+'" href="#/c/'+ch.id+'"><span class="ch-year">'+(LAB.yearLabel?LAB.yearLabel(ch):(ch.year===1?'YEAR 1':'YEAR 2'))+'</span><span class="ch-num">'+ch.num+'</span><h3>'+esc(ch.title)+'</h3><p>'+esc(ch.blurb)+'</p><div class="mastery-label"><span>Mastery '+dotsHTML(lessonRank(ch.id))+'</span><b>'+Math.round(100*m)+'%</b></div><div class="minibar"><i style="width:'+Math.round(100*m)+'%"></i></div><div class="ch-meta"><span>'+ch.types.length+' question types</span>'+starsHTML(stars)+'</div></a>';
  };
  setContent(
   '<section class="hero"><div><div class="eyebrow">'+esc(LAB.hero.eyebrow)+'</div><h1>'+greeting+'</h1><p>Every chapter has a lesson with worked examples, practice for every question type, and a chapter test. Earn XP, keep your streak, collect three stars.</p><div class="btn-row">'+
   (last?'<a class="btn accent" href="#/c/'+last.id+'/practise">Continue: '+esc(last.title)+'</a>':'<a class="btn accent" href="#/c/'+first.id+'">Start with '+esc(first.title)+'</a>')+'<a class="btn light" href="#/blitz">⚡ Play Blitz</a></div></div>'+
   '<div class="hero-stats"><div class="hero-stat">'+ring(todayCount(),progress.goal)+'<span>today’s goal: '+progress.goal+'</span></div><div class="hero-stat"><b>🔥 '+currentStreak()+'</b><span>day streak</span></div><div class="hero-stat"><b>'+L.level+'</b><span>level · '+progress.xp+' XP</span></div></div><div class="hero-art" aria-hidden="true">'+LAB.hero.art+'</div></section>'+
   '<div class="unit-tabs" role="tablist">'+UNITS.map(u=>{const cs=CHAPTERS.filter(c=>c.unit===u.id);const s=cs.reduce((a,c)=>a+chapterStars(c),0);return '<a role="tab" class="unit-tab'+(u.id===unit.id?' active':'')+'" href="#/u/'+u.id+'" aria-selected="'+(u.id===unit.id)+'" style="text-decoration:none">'+u.name+' <small>'+s+'/'+cs.length*3+' ★</small></a>';}).join('')+'</div>'+
-  '<div class="unit-intro"><p><b>'+unit.name+'</b> · '+unit.paper+'</p><p>★ lesson learned · ★ every question type practised · ★ chapter test passed</p></div>'+
+  '<div class="unit-intro"><p><b>'+unit.name+'</b> · '+unit.paper+'</p><p>★ lesson learned · ★ every question type practised · ★ chapter test passed</p><p class="mastery-help"><b>Mastery</b> fills as you get each question type right in a row (●●● = mastered). Revise a learned lesson again on a later day for <b>+'+LESSON_MASTERY_XP+' mastery XP</b>.</p></div>'+
   '<div class="chapter-grid">'+chapters.map(unitCard).join('')+'</div>'
  );
 }
@@ -403,8 +434,7 @@ function viewLearn(ch,head){
  tocItems.push(['types','Question types']);
  html+='<section class="block" id="types"><h2>Every question type, with a worked example</h2><p>Each type below comes up in this chapter. Step through the worked example, then practise that exact type.</p>'+
   ch.types.map((t,i)=>{const s=typeState(ch.id,t.id);return '<div class="type-card" data-type="'+i+'"><header><h3>'+(i+1)+'. '+esc(t.name)+'</h3>'+dotsHTML(s.m)+'</header><div class="type-actions"><button type="button" class="btn small light" data-example="'+i+'">See worked example</button><a class="btn small ghost" href="#/c/'+ch.id+'/practise/'+t.id+'">Practise this type →</a></div><div class="example" data-example-box="'+i+'"></div></div>';}).join('')+'</section>';
- const learned=progress.lessons[ch.id];
- html+='<div class="done-banner"><div><b>'+(learned?'Lesson learned ✓':'Finished the lesson?')+'</b><div class="learn-note">'+(learned?'Keep practising to earn your second star.':'Mark it as learned for your first star and 20 XP.')+'</div></div><div class="btn-row">'+(learned?'':'<button type="button" class="btn good" data-learned>Mark as learned</button>')+'<a class="btn light" href="#/c/'+ch.id+'/practise">Start practising →</a></div></div>';
+ html+=lessonBanner(ch);
  const c=setContent(head+'<div class="learn"><div>'+html+'</div><aside class="toc"><h4>In this lesson</h4>'+tocItems.map(([id,h])=>'<a href="#" data-jump="'+id+'">'+h+'</a>').join('')+'<div style="margin-top:12px"><a class="btn small" href="#/c/'+ch.id+'/practise" style="color:#fff;border:0;width:100%">Practise</a></div></aside></div>');
  c.querySelectorAll('[data-explore]').forEach(el=>mountExplorer(el,ch.learn[+el.dataset.explore]));
  c.addEventListener('click',e=>{
@@ -413,7 +443,8 @@ function viewLearn(ch,head){
   const reveal=box=>{box.querySelectorAll('[data-nextstep],[data-allsteps]').forEach(b=>b.remove());const a=box.querySelector('.example-answer');if(a)a.style.display='';};
   const step=e.target.closest('[data-nextstep]');if(step){const box=step.closest('.example');box.querySelector('.steps li.hidden')?.classList.remove('hidden');if(!box.querySelector('.steps li.hidden'))reveal(box);}
   const all=e.target.closest('[data-allsteps]');if(all){const box=all.closest('.example');box.querySelectorAll('.steps li.hidden').forEach(li=>li.classList.remove('hidden'));reveal(box);}
-  if(e.target.closest('[data-learned]')){progress.lessons[ch.id]=true;persist();addXP(20,e.target);toast('Lesson learned: first star earned ★');setTimeout(()=>{location.hash='#/c/'+ch.id+'/practise';},700);}
+  if(e.target.closest('[data-revised]')){reviseLesson(ch,e.target);const banner=c.querySelector('.done-banner');if(banner){banner.outerHTML=lessonBanner(ch);renderMath(c.querySelector('.done-banner'));}return;}
+  if(e.target.closest('[data-learned]')){if(progress.lessons[ch.id])return;progress.lessons[ch.id]=true;progress.lessonMastery[ch.id]={days:1,last:dayKey()};persist();addXP(LESSON_XP,e.target);toast('Lesson learned: first star earned ★');setTimeout(()=>{location.hash='#/c/'+ch.id+'/practise';},700);}
  });
 }
 const exampleCount={};
@@ -674,14 +705,24 @@ function viewRef(){
 /* =========================================================================
  * Progress
  * ========================================================================= */
+function masteryStats(){
+ const allTypes=CHAPTERS.flatMap(ch=>ch.types.map(t=>typeState(ch.id,t.id)));
+ const typesMastered=allTypes.filter(s=>s.m>=3).length,overall=allTypes.length?allTypes.reduce((s,t)=>s+t.m,0)/(3*allTypes.length):0;
+ const revised=CHAPTERS.filter(c=>lessonRank(c.id)>=2).length,mastered=CHAPTERS.filter(c=>lessonRank(c.id)>=3).length;
+ const ready=CHAPTERS.filter(c=>lessonRevisableToday(c.id)).sort((a,b)=>(lessonRecord(a.id).last||'').localeCompare(lessonRecord(b.id).last||'')).slice(0,6);
+ return '<section class="block mastery-block"><h2>Mastery</h2><p>Mastery shows what you can still do later, not just what you’ve done once. Get every question type to ●●●, and come back to lessons on later days: each revision earns +'+LESSON_MASTERY_XP+' mastery XP.</p>'+
+  '<div class="stat-grid"><div class="stat"><b>'+pct(overall,1)+'%</b><span>overall mastery</span></div><div class="stat"><b>'+typesMastered+'/'+allTypes.length+'</b><span>question types mastered ●●●</span></div><div class="stat"><b>'+revised+'/'+CHAPTERS.length+'</b><span>lessons revised ●●○ (mastered ●●● '+mastered+')</span></div><div class="stat"><b>'+progress.masteryXP+'</b><span>mastery XP earned</span></div></div>'+
+  (ready.length?'<h3 class="ready-title">Ready to revise today</h3><div class="ready-list">'+ready.map(c=>'<a class="ready-row" href="#/c/'+c.id+'">'+dotsHTML(lessonRank(c.id))+'<span>'+esc(c.title)+'</span><b>+'+LESSON_MASTERY_XP+' XP</b></a>').join('')+'</div>':'')+'</section>';
+}
 function viewProgress(){
  const L=levelOf(progress.xp);
  const lessons=CHAPTERS.filter(c=>progress.lessons[c.id]).length,passed=CHAPTERS.filter(c=>(progress.tests[c.id]?.best||0)>=PASS_MARK).length;
  const stars=CHAPTERS.reduce((s,c)=>s+chapterStars(c),0);
  const weak=CHAPTERS.flatMap(ch=>ch.types.map(t=>({ch,t,s:typeState(ch.id,t.id)}))).filter(x=>x.s.w>0&&x.s.m<2).sort((a,b)=>a.s.m-b.s.m||b.s.w-a.s.w).slice(0,8);
- setContent('<div class="page-head"><div class="eyebrow">Progress</div><h1>Level '+L.level+': '+L.title+'</h1><p>'+progress.xp+' XP · '+(L.need-L.into)+' XP to level '+(L.level+1)+'</p><div class="xpbar" style="max-width:460px;margin-top:10px"><i style="width:'+pct(L.into,L.need)+'%"></i></div></div>'+
+ setContent('<div class="page-head"><div class="eyebrow">Progress</div><h1>Level '+L.level+': '+L.title+'</h1><p>'+progress.xp+' XP · '+(L.need-L.into)+' XP to level '+(L.level+1)+' · '+progress.masteryXP+' mastery XP</p><div class="xpbar" style="max-width:460px;margin-top:10px"><i style="width:'+pct(L.into,L.need)+'%"></i></div></div>'+
   '<div class="stat-grid"><div class="stat"><b>'+stars+'/'+CHAPTERS.length*3+'</b><span>stars</span></div><div class="stat"><b>'+progress.correct+'</b><span>correct answers ('+pct(progress.correct,progress.answered)+'% accuracy)</span></div><div class="stat"><b>🔥 '+currentStreak()+'</b><span>day streak (best '+(progress.streak.best||0)+')</span></div><div class="stat"><b>'+progress.blitzBest+'</b><span>Blitz best</span></div></div>'+
   '<div class="stat-grid"><div class="stat"><b>'+lessons+'/'+CHAPTERS.length+'</b><span>lessons learned</span></div><div class="stat"><b>'+passed+'/'+CHAPTERS.length+'</b><span>chapter tests passed</span></div><div class="stat"><b>'+todayCount()+'/'+progress.goal+'</b><span>today’s goal</span></div><div class="stat"><b>'+progress.sortBest+'/'+(LAB.sort.rounds||15)+'</b><span>'+esc(LAB.sort.title)+' best</span></div></div>'+
+  masteryStats()+
   '<section class="block"><h2>Revisit these</h2>'+(weak.length?weak.map(x=>'<div class="prog-row"><a href="#/c/'+x.ch.id+'/practise/'+x.t.id+'">'+esc(x.t.name)+' <span style="color:var(--muted);font-weight:400">· '+esc(x.ch.title)+'</span></a>'+dotsHTML(x.s.m)+'<a class="btn small light" href="#/c/'+x.ch.id+'/practise/'+x.t.id+'">Practise</a></div>').join(''):'<p class="empty">Nothing to revisit yet. Questions you get wrong will show up here.</p>')+'</section>'+
   UNITS.map(u=>'<section class="block"><h2>'+u.name+'</h2>'+CHAPTERS.filter(c=>c.unit===u.id).map(ch=>'<div class="prog-row"><a href="#/c/'+ch.id+'">'+ch.num+'. '+esc(ch.title)+'</a><div class="minibar hide-sm" style="margin:0"><i style="width:'+Math.round(100*chapterMastery(ch))+'%"></i></div>'+starsHTML(chapterStars(ch))+'</div>').join('')+'</section>').join('')+
   '<section class="block"><h2>Daily goal</h2><p>How many correct answers a day should count as your goal?</p><div class="seg" id="goal">'+[5,10,20,30].map(n=>'<button type="button" data-goal="'+n+'" class="'+(progress.goal===n?'on':'')+'">'+n+'</button>').join('')+'</div></section>');
@@ -693,7 +734,7 @@ function viewProgress(){
  * ========================================================================= */
 Account.start({key:STORAGE_KEY,home:false,merge:mergeProgress,
  onSync:ok=>{storageOK=ok;},
- onReady:data=>{progress={...fresh(),...(data||{})};progress.streak={...fresh().streak,...progress.streak};progress.daily={...fresh().daily,...progress.daily};$('#app').innerHTML='';render();}
+ onReady:data=>{progress={...fresh(),...(data||{})};progress.streak={...fresh().streak,...progress.streak};progress.daily={...fresh().daily,...progress.daily};progress.lessonMastery={...progress.lessonMastery};$('#app').innerHTML='';render();}
 });
 /* Exposed for automated checks of the course content. */
 window.LabKit={CHAPTERS,UNITS,buildQuestion,answerHTML};

@@ -1,0 +1,63 @@
+/* Lab XP: XP, levels and mastery in the programming labs (see /labxp.js). Uses each lab's own colour variables. */
+@media(min-width:761px){.sidebar{display:flex;flex-direction:column}.xp-card{margin-top:auto}}
+.xp-card a{display:block;border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:linear-gradient(160deg,#fff,var(--accent-soft));color:var(--ink);text-decoration:none}
+.xp-card a:hover{border-color:var(--accent)}
+.xp-level{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.xp-card b{display:block;font-size:15px;margin:1px 0 8px}
+.xp-card small{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.xp-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.xp-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .5s}
+.xp-bar.big{height:12px}
+.xp-pill{display:none;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 10px;text-decoration:none;white-space:nowrap}
+
+/* Mastery dots and badges */
+.mastery-dots{display:inline-flex;gap:3px;align-items:center;flex-shrink:0}
+.mastery-dots i{width:8px;height:8px;border-radius:50%;background:#dcd8e6}
+.mastery-dots i.on{background:var(--accent)}
+.mastery-dots.rank-3 i.on{background:#d99a12;box-shadow:0 0 0 1px #f3d58a}
+.lesson-row .mastery-dots{margin-left:auto}
+.challenge-card .mastery-dots{display:flex;margin-top:7px}
+.lesson-choice .mastery-strip{margin:0 0 16px}
+.lesson-choice-card strong{color:var(--ink)}
+.mastery-badge,.xp-chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;white-space:nowrap}
+.mastery-badge{background:#e4f3e6;color:var(--ok-ink,#226b35)}
+.mastery-badge.rank-3{background:#fdf1d4;color:#8a5a00}
+.xp-chip{background:var(--accent-soft);color:var(--accent)}
+.title-badges{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mastery-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);background:var(--accent-soft);font-size:13px}
+.mastery-strip .mastery-dots{flex:none}.mastery-text{flex:1 1 220px;min-width:0}
+.mastery-strip.rank-3{border-color:#d99a12;background:#fdf6e3}
+.mastery-rank{margin-right:4px}
+
+/* XP pop and toast */
+.labxp-pop{position:fixed;z-index:80;pointer-events:none;font-weight:900;font-size:21px;color:var(--accent);text-shadow:0 2px 0 #fff;white-space:nowrap;animation:labxp-pop 1.25s ease-out forwards}
+.labxp-pop.mastery{color:#c98a00}
+@keyframes labxp-pop{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1;transform:translate(-50%,-12px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-56px) scale(1)}}
+.labxp-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-weight:650;font-size:14px;box-shadow:0 10px 30px #0003;max-width:calc(100% - 32px)}
+.labxp-toast.level{background:linear-gradient(90deg,var(--accent),#c2563a)}
+.labxp-toast.mastery{background:linear-gradient(90deg,#b77900,#d99a12)}
+
+/* How mastery works */
+.mastery-explainer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:13.5px}
+.mastery-explainer>b{font-size:14.5px}
+.mastery-explainer ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mastery-explainer li{display:flex;gap:10px;align-items:flex-start}.mastery-explainer li .mastery-dots{margin-top:7px}
+.mastery-explainer .step-name{display:block}.mastery-explainer li span{color:var(--muted)}.mastery-explainer li span b{color:var(--ink)}
+.xp-panel .mastery-explainer{border-style:dashed;margin:16px 0}
+
+/* Progress page */
+.xp-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}.xp-head h2{font-size:22px;margin:0}.xp-head p{color:var(--muted);font-size:13px}
+.mastery-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.tally{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}.tally b{display:block;font-size:22px;font-weight:750;margin-top:4px}.tally span{font-size:12px;color:var(--muted)}
+.tally.rank-3{background:#fdf6e3;border-color:#f0d99a}
+.ready-title{font-size:15px;margin:4px 0 10px}
+.ready-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ready-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--ink);text-decoration:none;background:#fff}.ready-row:hover{border-color:var(--accent)}
+.ready-row span{flex:1;min-width:0;font-weight:600;font-size:14px}.ready-row small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}.ready-row b{color:#b77900;font-size:13px;white-space:nowrap}
+
+@media(max-width:1180px){.mastery-tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .xp-card{display:none}.xp-pill{display:inline-block}
+ .labxp-toast{bottom:80px}
+ .mastery-explainer ol,.ready-list,.xp-head{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.labxp-pop{animation:none;opacity:0}.xp-bar i{transition:none}}
