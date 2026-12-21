@@ -429,6 +429,9 @@ function currentRoute(){
  return {page:page||'lessons',id:id?decodeURIComponent(id):null};
 }
 function navigate(path){if(location.hash==='#/'+path)render();else location.hash='#/'+path;}
+// Slide direction follows the lab's order: pages further along slide in from the right (motion.js).
+function routeRank(){const {page,id}=currentRoute();const list=page==='lesson'?LESSONS:page==='challenge'?CHALLENGES:null;return ['lessons','lesson','challenges','challenge','playground','progress'].indexOf(page)*10000+(list?1+list.findIndex(item=>item.id===id):0);}
+const swapView=(element,update,options)=>window.Motion?window.Motion.swap(element,update,options):update();
 
 function shell(content,activePage){
  if(!$('.shell')){
@@ -437,7 +440,8 @@ function shell(content,activePage){
  $('#top-right').innerHTML=XP.pillSlot+Account.markup()+'<a class="small-link" href="https://en.cppreference.com/w/c" target="_blank" rel="noopener">C reference ↗</a>';
  XP.renderCard();
  document.querySelectorAll('.nav [data-nav]').forEach(a=>{const on=a.dataset.nav===activePage;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#content').innerHTML=content+'<footer class="footer">Your code compiles and runs in your browser with C Lab’s own C compiler (C17), which also checks for memory mistakes that real C lets slip by.'+(!storageOK?' · Your latest progress couldn’t be saved. It will try again as you keep going.':'')+'</footer>';
+ const contentArea=$('#content');
+ swapView(contentArea,()=>{contentArea.innerHTML=content+'<footer class="footer">Your code compiles and runs in your browser with C Lab’s own C compiler (C17), which also checks for memory mistakes that real C lets slip by.'+(!storageOK?' · Your latest progress couldn’t be saved. It will try again as you keep going.':'')+'</footer>';},{key:routeRank()+'|'+(lessonChoice?lessonChoice.id+':'+lessonChoice.mode:''),rank:routeRank()});
 }
 
 let lessonQuery='',lessonLevel='All';
@@ -635,12 +639,15 @@ let lastRoute='';
 function render(){
  const {page,id}=currentRoute();
  const routeKey=page+'/'+(id||'');
- if(routeKey!==lastRoute){lessonChoice=null;helpState={key:null,hints:0,solution:false};lastRoute=routeKey;window.scrollTo(0,0);}
+ const routeChanged=routeKey!==lastRoute;
+ if(routeChanged){lessonChoice=null;helpState={key:null,hints:0,solution:false};lastRoute=routeKey;}
  if(Compiler.busy)Compiler.stop();
  if(page==='lesson')Pages.lesson(id);
  else if(page==='challenge')Pages.challenge(id);
  else if(Pages[page]&&!['completed','refreshHelp'].includes(page))Pages[page]();
  else Pages.lessons();
+ // Back to the top once the new page is in place, so the old one slides away from where the reader was.
+ if(routeChanged)window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',render);
 

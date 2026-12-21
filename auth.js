@@ -53,6 +53,8 @@ const Account=(()=>{
  }
 
  /* ---------- Screens ---------- */
+ // Fades between the loading screen, the log-in card and the lab itself (motion.js).
+ function swapApp(key,update){return window.Motion?window.Motion.swap(app(),update,{key,fadeOnly:true}):update();}
  function splash(message,actions=''){
   injectStyles();
   app().innerHTML='<main class="account-splash"><div class="account-splash-inner" role="status">'+(actions?'':'<span class="account-spinner" aria-hidden="true"></span>')+'<p>'+message+'</p>'+actions+'</div></main>';
@@ -71,7 +73,7 @@ const Account=(()=>{
   injectStyles();
   const next=nextLab(),disabled=busy||!configured||!auth;
   document.title='A level & stuff — Log in';
-  app().innerHTML='<main class="lab-home account-gate"><header class="lab-home-header">'+brand+'</header>'+
+  swapApp('gate',()=>{app().innerHTML='<main class="lab-home account-gate"><header class="lab-home-header">'+brand+'</header>'+
    '<section class="lab-home-content account-content" aria-labelledby="account-title"><div class="account-card">'+
    '<div class="eyebrow">YOUR REVISION SPACE</div>'+
    '<h1 id="account-title">Log in to start revising.</h1>'+
@@ -84,7 +86,7 @@ const Account=(()=>{
    '<button type="button" class="account-demo" data-account-demo '+(busy?'disabled':'')+'>Try demo mode</button>'+
    '<p class="account-note">No account needed. Nothing is saved, so progress resets when you leave or refresh the page.</p>'+
    '</div></section>'+
-   '<footer class="lab-home-footer">Progress saved in this browser before accounts existed moves into your account the first time you log in here.</footer></main>';
+   '<footer class="lab-home-footer">Progress saved in this browser before accounts existed moves into your account the first time you log in here.</footer></main>';});
  }
 
  /* ---------- Sign in / out ---------- */
@@ -118,7 +120,7 @@ const Account=(()=>{
   try{sessionStorage.setItem(DEMO_FLAG,'1');}catch{}
   const next=nextLab();
   if(options.home&&next){location.replace(next);return;}
-  options.onReady?.(null,null);
+  swapApp('ready',()=>options.onReady?.(null,null));
  }
  function exitDemo(){
   if(options.beforeSignOut&&!options.beforeSignOut())return;
@@ -176,7 +178,7 @@ const Account=(()=>{
   try{
    const data=await load();
    if(user!==signedIn)return;
-   options.onReady?.(data,user);
+   swapApp('ready',()=>options.onReady?.(data,user));
   }catch(err){
    console.error('Loading progress failed',err);
    splash('Couldn’t load your progress. Check your internet connection and try again.','<div class="account-splash-actions"><button type="button" class="account-retry" data-account-retry>Try again</button><button type="button" class="account-signout" data-account-signout>Sign out</button></div>');

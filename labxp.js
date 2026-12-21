@@ -157,7 +157,7 @@ function create(options){
   element.setAttribute('role','status');
   element.textContent=text;
   document.body.append(element);
-  setTimeout(()=>element.remove(),3200);
+  setTimeout(()=>window.Motion?window.Motion.leave(element,{translate:'0 14px'}):element.remove(),3200);
  }
 
  function counts(){

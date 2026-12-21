@@ -142,7 +142,7 @@ function katexInto(el,tex,display=false){
 function toast(text,kind=''){
  $('.toast')?.remove();
  const t=document.createElement('div');t.className='toast '+kind;t.setAttribute('role','status');t.textContent=text;document.body.append(t);
- setTimeout(()=>t.remove(),3200);
+ setTimeout(()=>window.Motion?window.Motion.leave(t,{translate:'0 14px'}):t.remove(),3200);
 }
 const ICONS={
  map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
@@ -202,6 +202,7 @@ const LABELS='abcdefgh';
 const partName=(p,i,multi)=>p.label||(multi?'('+LABELS[i]+')':'');
 function answersHTML(Q){const multi=Q.parts.length>1;return Q.parts.map((p,i)=>{const n=partName(p,i,multi);return (n?'<b>'+n+'</b> ':'')+answerHTML(p.a);}).join('<br>');}
 /* Mounts a question card. opts: {mode:'practice'|'test', hints:true, attempts:2, onDone(result)} */
+let mountedQuestions=0; // each new question slides in after the last one (motion.js)
 function mountQuestion(container,Q,opts={}){
  const maxAttempts=opts.attempts??2,hints=opts.hints!==false;
  const st={attempt:0,done:false,hint:false,mc:{}};
@@ -218,13 +219,13 @@ function mountQuestion(container,Q,opts={}){
   return '<div class="part" data-partbox="'+i+'">'+(label||p.q?'<div class="part-q">'+(label?'<span class="part-label">'+label+'</span>':'')+(p.q||'')+'</div>':'')+input+'</div>';
  };
  const anyText=Q.parts.some(p=>p.a.type!=='mc');
- container.innerHTML='<article class="qcard" aria-live="polite">'+
+ swapView(container,()=>{container.innerHTML='<article class="qcard" aria-live="polite">'+
   '<div class="q-top"><span class="q-type">'+esc(Q.type.name)+'</span><span class="q-marks">['+Q.marks+' mark'+(Q.marks>1?'s':'')+']</span></div>'+
   '<div class="q-text">'+Q.text+'</div>'+(Q.fig||'')+bookletHelp(Q.booklet)+
   '<div class="parts">'+Q.parts.map(partHTML).join('')+'</div>'+
   (anyText?'<div class="keys" aria-label="Symbol keys">'+['√','π','^','(',')','/','θ','e','ln','≤','≥'].map(k=>'<button type="button" data-key="'+k+'">'+k+'</button>').join('')+'</div>':'')+
   '<div class="q-actions"><button type="button" class="btn" data-act="check">Check answer</button>'+(hints&&Q.hint?'<button type="button" class="btn light" data-act="hint">Hint</button>':'')+'<span class="spacer"></span>'+(opts.mode!=='test'?'<button type="button" class="btn ghost" data-act="reveal">Show solution</button>':'')+'</div>'+
-  '<div class="q-extra"></div></article>';
+  '<div class="q-extra"></div></article>';},{key:Q,rank:++mountedQuestions,initial:false});
  const card=container.querySelector('.qcard'),extra=card.querySelector('.q-extra');
  renderMath(card);
  let lastInput=card.querySelector('.answer-input');
@@ -323,10 +324,19 @@ function updateSideCard(){
  el.innerHTML='<div class="lvl">Level '+L.level+'</div><b>'+L.title+'</b><div class="xpbar"><i style="width:'+pct(L.into,L.need)+'%"></i></div><small><span>'+L.into+' / '+L.need+' XP</span><span>🔥 '+currentStreak()+' day'+(currentStreak()===1?'':'s')+'</span></small>';
 }
 function setContent(html){
- const c=$('#content');c.innerHTML=html+'<footer class="footer">Independent of Pearson Edexcel. Formulae shown in questions come only from the official <a href="#/booklet">formula booklet</a>.'+(storageOK?'':' · Your latest progress couldn’t be saved yet; it will retry.')+'</footer>';
- renderMath(c);window.scrollTo(0,0);
+ const c=$('#content');
+ swapView(c,()=>{c.innerHTML=html+'<footer class="footer">Independent of Pearson Edexcel. Formulae shown in questions come only from the official <a href="#/booklet">formula booklet</a>.'+(storageOK?'':' · Your latest progress couldn’t be saved yet; it will retry.')+'</footer>';
+ renderMath(c);window.scrollTo(0,0);},{key:location.hash.replace(/^#\/?/,''),rank:routeRank(route)});
  $$('.nav a').forEach(a=>{const h=a.dataset.nav;const on=h==='#/'?(route.name==='home'||route.name==='chapter'):location.hash.startsWith(h)||(h==='#/cards'&&route.name==='sort');a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  return c;
+}
+const swapView=(element,update,options)=>window.Motion?window.Motion.swap(element,update,options):update();
+// Slide direction follows the sidebar and the chapter order: further along slides in from the right (motion.js).
+function routeRank(r){
+ let rank=['home','chapter','mixed','blitz','cards','sort','ref','booklet','progress'].indexOf(r.name)*1e6;
+ if(r.name==='home')rank+=Math.max(0,UNITS.findIndex(u=>u.id===(r.unit||progress.unit)));
+ if(r.name==='chapter')rank+=1000*(1+CHAPTERS.indexOf(r.ch))+100*['learn','practise','test'].indexOf(r.tab)+(r.type?1+r.ch.types.findIndex(t=>t.id===r.type):0);
+ return rank;
 }
 function parseRoute(){
  const parts=(location.hash.replace(/^#\/?/,'')||'').split('/').filter(Boolean);
@@ -340,7 +350,7 @@ function render(){
  clearTimers();route=parseRoute();
  /* Each page gets a fresh #content, so click handlers from pages visited earlier can't fire again
     (they used to pile up: marking one lesson as learned also marked every lesson visited before it). */
- if(!$('#content'))shell();else{const old=$('#content');old.replaceWith(old.cloneNode(false));}
+ if(!$('#content'))shell();else{const old=$('#content'),fresh=old.cloneNode(false);window.Motion?.handOver(old,fresh);old.replaceWith(fresh);}
  const views={home:viewHome,chapter:viewChapter,mixed:viewMixed,blitz:viewBlitz,cards:viewCards,sort:viewSort,booklet:viewBooklet,progress:viewProgress};
  (views[route.name]||viewHome)();
  document.title=(route.name==='chapter'?route.ch.title+' · ':'')+'Maths Lab — Edexcel A level Maths';
@@ -516,9 +526,9 @@ function runSession(cfg){
   cfg.onFinish?.(score);
   const pass=score>=PASS_MARK;
   if(pass){Confetti?.burst?.();Sound.level();}
-  c.innerHTML=(cfg.head||'')+'<div class="summary"><div class="eyebrow">'+esc(cfg.title)+'</div><div class="big">'+score+'%</div><p>'+got+' / '+total+' marks in '+Math.floor(sec/60)+'m '+(sec%60)+'s · '+(pass?'Passed! '+(cfg.passText||''):'Pass mark is '+PASS_MARK+'%. Have another go.')+'</p><div class="btn-row" style="justify-content:center">'+(cfg.again?'<button type="button" class="btn" data-again>Try again</button>':'')+'<a class="btn light" href="'+(cfg.back||'#/')+'">'+(cfg.backText||'Back')+'</a></div>'+
+  swapView(c,()=>{c.innerHTML=(cfg.head||'')+'<div class="summary"><div class="eyebrow">'+esc(cfg.title)+'</div><div class="big">'+score+'%</div><p>'+got+' / '+total+' marks in '+Math.floor(sec/60)+'m '+(sec%60)+'s · '+(pass?'Passed! '+(cfg.passText||''):'Pass mark is '+PASS_MARK+'%. Have another go.')+'</p><div class="btn-row" style="justify-content:center">'+(cfg.again?'<button type="button" class="btn" data-again>Try again</button>':'')+'<a class="btn light" href="'+(cfg.back||'#/')+'">'+(cfg.backText||'Back')+'</a></div>'+
    '<div class="result-list">'+s.results.map(x=>'<div class="result-row"><span>'+esc(x.it.ch.title)+' · '+esc(x.it.t.name)+'</span><span class="tag '+(x.r.correct?'ok':'no')+'">'+x.got+'/'+x.marks+'</span>'+(x.r.correct?'':'<a class="btn small ghost" href="#/c/'+x.it.ch.id+'/practise/'+x.it.t.id+'">Practise</a>')+'</div>').join('')+'</div></div>';
-  renderMath(c);
+  renderMath(c);},{rank:Infinity});
   c.querySelector('[data-again]')?.addEventListener('click',cfg.again);
   if(pass)addXP(cfg.bonus||40,c.querySelector('.big'));
  };
