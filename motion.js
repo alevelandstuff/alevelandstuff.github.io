@@ -172,17 +172,38 @@
   const key=options.key;
   viewStates.set(container,{key,rank:options.rank});
   const sameView=previous&&key!==undefined&&previous.key===key;
-  if(!canAnimate()||sameView||(!previous&&options.initial===false))return update();
+  if(!canAnimate()||sameView||(!previous&&options.initial===false)){dropHandedOverGhost(container);return update();}
 
   const direction=previous?directionBetween(previous.rank,options.rank):0;
   activeGhosts.get(container)?.host.remove();
-  const ghost=container.childElementCount?makeGhost(container):null;
+  const handed=handedOverGhosts.get(container);handedOverGhosts.delete(container);
+  const ghost=handed||(container.childElementCount?makeGhost(container):null);
   if(ghost)activeGhosts.set(container,ghost);
 
   const result=withInstantScroll(update);
   playEnter(container,direction,{delay:ghost?ENTER_DELAY_AFTER_EXIT:0,fadeOnly:options.fadeOnly,stagger:options.stagger!==false});
   if(ghost)playExit(ghost,direction,options.fadeOnly);
   return result;
+ }
+
+ /* A lab that replaces its content element with a fresh, empty one calls
+  * handOver(oldElement, newElement) just before the replacement. The old view is
+  * captured while it is still on the page, and the next swap into the new element
+  * slides it away. If no swap follows in the same task, the capture is discarded. */
+ const handedOverGhosts=new WeakMap();
+ function dropHandedOverGhost(container){
+  const ghost=handedOverGhosts.get(container);
+  if(ghost){ghost.host.remove();handedOverGhosts.delete(container);}
+ }
+ function handOver(oldElement,newElement){
+  if(!oldElement||!newElement)return;
+  const state=viewStates.get(oldElement);
+  if(state)viewStates.set(newElement,state);
+  activeGhosts.get(oldElement)?.host.remove();
+  if(!canAnimate()||!oldElement.childElementCount)return;
+  const ghost=makeGhost(oldElement);if(!ghost)return;
+  handedOverGhosts.set(newElement,ghost);
+  setTimeout(()=>dropHandedOverGhost(newElement),0);
  }
 
  function enter(element,{direction=0,delay=0,fadeOnly=false,duration=ENTER_DURATION}={}){
@@ -212,5 +233,5 @@
   if(location.pathname==='/'||location.pathname==='/index.html')transition.types?.add('motion-back');
  });
 
- window.Motion={swap,enter,leave,canAnimate};
+ window.Motion={swap,handOver,enter,leave,canAnimate};
 })();

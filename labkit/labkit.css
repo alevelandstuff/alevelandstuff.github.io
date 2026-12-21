@@ -384,3 +384,17 @@ code.ic{background:var(--soft);border-radius:5px;padding:1px 5px;font:13px ui-mo
 .formula.def .def-text{font-size:15px;line-height:1.55;margin-top:4px}
 .code-h{font-size:14px;margin:14px 0 4px}
 .qcard pre.code,.type-q pre.code{font-size:13px}
+
+/* Mastery: lesson revision and the mastery bar */
+.mastery-label{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.mastery-label span{display:inline-flex;align-items:center;gap:7px}.mastery-label b{color:var(--good);font-size:12px}
+.mastery-label+.minibar{margin-top:5px}
+.mastery-help{margin-top:6px}
+.lesson-rank{display:inline-flex;align-items:center;gap:9px}
+.btn.mastery{background:linear-gradient(90deg,#b77900,#d99a12);color:#fff;border:0}
+.xp-pop.mastery{color:#c98a00}
+.toast.mastery{background:linear-gradient(90deg,#b77900,#d99a12)}
+.mastery-block>p{color:var(--muted);margin-bottom:14px}
+.ready-title{font-size:15px;margin:6px 0 10px}
+.ready-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ready-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--ink);text-decoration:none;background:#fff}.ready-row:hover{border-color:var(--good)}.ready-row span{flex:1;min-width:0;font-weight:600;font-size:14px}.ready-row b{color:#b77900;font-size:13px;white-space:nowrap}
+@media(max-width:760px){.ready-list{grid-template-columns:minmax(0,1fr)}}

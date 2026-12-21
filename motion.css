@@ -46,7 +46,7 @@
  .lab-pick:hover .lab-pick-action>span,.lab-pick:focus-visible .lab-pick-action>span{translate:4px -4px}
 
  /* ---------- Toasts slide up and fade in (they slide back down on the way out) ---------- */
- .toast{animation:motion-toast-in .42s var(--motion-ease-out) both}
+ .toast,.labxp-toast{animation:motion-toast-in .42s var(--motion-ease-out) both}
 
  /* ---------- Revision labs (Maths, Physics, CS) ---------- */
  .chapter-grid>.ch-card{animation:motion-rise-in .55s var(--motion-ease-out) both;animation-delay:calc(var(--motion-order,0) * 45ms)}

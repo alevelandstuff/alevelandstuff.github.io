@@ -25,11 +25,13 @@ let progress=freshProgress(),storageOK=true;
 function persist(){Account.save(progress);}
 function mergeProgress(cloud,local){
  const a={...freshProgress(),...cloud},b={...freshProgress(),...local};
- return {...b,...a,lessons:{...b.lessons,...a.lessons},challenges:{...b.challenges,...a.challenges},code:{...b.code,...a.code}};
+ return {...b,...a,lessons:{...b.lessons,...a.lessons},challenges:{...b.challenges,...a.challenges},code:{...b.code,...a.code},...LabXP.merge(a,b)};
 }
 const lessonDone=id=>!!progress.lessons[id]?.done;
 const challengeSolved=id=>!!progress.challenges[id]?.solved;
 const pointsEarned=()=>CHALLENGES.filter(c=>challengeSolved(c.id)).reduce((sum,c)=>sum+c.difficulty,0);
+/* XP, levels and mastery: shared with the other programming labs (/labxp.js). */
+const XP=LabXP.create({lessons:LESSONS,challenges:CHALLENGES,getProgress:()=>progress,save:()=>persist(),isDone:(kind,id)=>kind==='lesson'?lessonDone(id):challengeSolved(id)});
 
 /* =========================================================================
  * Syntax highlighting
@@ -337,9 +339,10 @@ const swapView=(element,update,options)=>window.Motion?window.Motion.swap(elemen
 
 function shell(content,activePage){
  if(!$('.shell')){
-  $('#app').innerHTML='<div class="shell"><header class="topbar"><a class="brand" href="/" aria-label="All labs"><span class="brand-icon">'+icon('chip')+'</span><span>Assembly Lab</span></a><div class="top-right" id="top-right"></div></header><aside class="sidebar"><nav class="nav" aria-label="Main navigation">'+NAV.map(([id,ic,label,short])=>'<a href="#/'+id+'" data-nav="'+id+'">'+icon(ic)+'<span class="nav-long">'+label+'</span><span class="nav-short" aria-hidden="true">'+short+'</span></a>').join('')+'</nav></aside><main class="main"><div class="content" id="content"></div></main></div>';
+  $('#app').innerHTML='<div class="shell"><header class="topbar"><a class="brand" href="/" aria-label="All labs"><span class="brand-icon">'+icon('chip')+'</span><span>Assembly Lab</span></a><div class="top-right" id="top-right"></div></header><aside class="sidebar"><nav class="nav" aria-label="Main navigation">'+NAV.map(([id,ic,label,short])=>'<a href="#/'+id+'" data-nav="'+id+'">'+icon(ic)+'<span class="nav-long">'+label+'</span><span class="nav-short" aria-hidden="true">'+short+'</span></a>').join('')+'</nav>'+XP.cardSlot+'</aside><main class="main"><div class="content" id="content"></div></main></div>';
  }
- $('#top-right').innerHTML=Account.markup()+'<a class="small-link" href="https://www.aqa.org.uk/subjects/computer-science/a-level/computer-science-7517/specification" target="_blank" rel="noopener">AQA specification ↗</a>';
+ $('#top-right').innerHTML=XP.pillSlot+Account.markup()+'<a class="small-link" href="https://www.aqa.org.uk/subjects/computer-science/a-level/computer-science-7517/specification" target="_blank" rel="noopener">AQA specification ↗</a>';
+ XP.renderCard();
  document.querySelectorAll('.nav [data-nav]').forEach(a=>{const on=a.dataset.nav===activePage;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const contentArea=$('#content');
  swapView(contentArea,()=>{contentArea.innerHTML=content+'<footer class="footer">Uses only the AQA A-level Paper 2 instruction set. Registers and memory hold 8-bit values (0–255) in this simulator.'+(!storageOK?' · Your latest progress couldn’t be saved. It will try again as you keep going.':'')+'</footer>';},{key:routeRank()+'|'+(lessonChoice?lessonChoice.id+':'+lessonChoice.mode:''),rank:routeRank()});
@@ -358,7 +361,7 @@ const Pages={
   const resume=LESSONS.find(l=>l.id===progress.lastLesson)||LESSONS.find(l=>!lessonDone(l.id))||LESSONS[0];
   shell('<div class="page-intro"><div class="eyebrow">ASSEMBLY LAB · LESSONS</div><h1>Learn assembly by writing it.</h1><p>Everything AQA expects for A-level Paper 2, from your first instruction to exam-style programs. Every lesson is a coding task: read the idea, write the program, then run, step through and submit it. Open any lesson, in any order.</p></div>'+
    '<div class="overview-card"><div class="overview-progress"><b>'+done+' / '+LESSONS.length+'</b><span>lessons complete</span>'+progressBar(done,LESSONS.length)+'</div><a class="btn" href="#/lesson/'+resume.id+'">'+(done?'Continue: ':'Start: ')+escapeHTML(resume.title)+' →</a></div>'+
-   '<div class="filter-bar"><label class="search"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="Search lessons, eg LDR, loops, AND" value="'+escapeHTML(lessonQuery)+'" aria-label="Search lessons"></label><div class="chips" role="group" aria-label="Level">'+['All',...LEVELS].map(level=>'<button type="button" class="chip'+(lessonLevel===level?' on':'')+'" data-lesson-level="'+level+'" aria-pressed="'+(lessonLevel===level)+'">'+level+'</button>').join('')+'</div></div>'+
+   XP.explainer()+'<div class="filter-bar"><label class="search"><span aria-hidden="true">⌕</span><input id="lesson-search" type="search" placeholder="Search lessons, eg LDR, loops, AND" value="'+escapeHTML(lessonQuery)+'" aria-label="Search lessons"></label><div class="chips" role="group" aria-label="Level">'+['All',...LEVELS].map(level=>'<button type="button" class="chip'+(lessonLevel===level?' on':'')+'" data-lesson-level="'+level+'" aria-pressed="'+(lessonLevel===level)+'">'+level+'</button>').join('')+'</div></div>'+
    '<div id="lesson-catalogue">'+lessonCatalogue()+'</div>'+scopeCard()+referenceCard(false),'lessons');
  },
  lesson(id){
@@ -367,7 +370,7 @@ const Pages={
   document.title=lesson.title+' · Assembly Lab';
   if(lessonDone(id)&&lessonChoice?.id!==id){lessonChooser(lesson);return;}
   const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit),previous=LESSONS[index-1],next=LESSONS[index+1],done=lessonDone(id)&&lessonChoice?.mode!=='redo';
-  shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>Unit '+unit.id+' · '+escapeHTML(unit.title)+' · '+unit.level+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+(done?'<span class="done-badge">✓ Complete</span>':'')+'</div>'+
+  shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>Unit '+unit.id+' · '+escapeHTML(unit.title)+' · '+unit.level+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+'<div class="title-badges">'+XP.badge('lesson',lesson)+'</div>'+'</div>'+
    '<div class="task-layout"><div class="brief"><details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
    '<article class="task-card'+(done?' solved':'')+'" id="task-card"><div class="label">Your task</div><div class="task-text">'+lesson.task+'</div>'+examplesTable(lesson)+'<div id="success-slot">'+(done?successBanner('lesson',lesson,true):'')+'</div><div id="help-slot">'+helpBlock('lesson',lesson)+'</div></article>'+referenceCard(false)+
    '<div class="pager">'+(previous?'<a class="btn light" href="#/lesson/'+previous.id+'">← '+escapeHTML(previous.title)+'</a>':'<span></span>')+(next?'<a class="btn light" href="#/lesson/'+next.id+'">'+escapeHTML(next.title)+' →</a>':'')+'</div></div>'+
@@ -378,7 +381,7 @@ const Pages={
   document.title='Challenges · Assembly Lab';
   const solved=CHALLENGES.filter(c=>challengeSolved(c.id)).length,maxPoints=CHALLENGES.reduce((s,c)=>s+c.difficulty,0);
   const tags=[...new Set(CHALLENGES.flatMap(c=>c.tags))].sort();
-  shell('<div class="page-intro"><div class="eyebrow">ASSEMBLY LAB · CHALLENGES</div><h1>'+CHALLENGES.length+' challenges. Pick any.</h1><p>Each one is rated from 1 (warm-up) to 10 (seriously hard), and every one can be solved with just the AQA instruction set. Your score is the total difficulty of everything you’ve solved, and the fewer instructions you use, the better.</p></div>'+
+  shell('<div class="page-intro"><div class="eyebrow">ASSEMBLY LAB · CHALLENGES</div><h1>'+CHALLENGES.length+' challenges. Pick any.</h1><p>Each one is rated from 1 (warm-up) to 10 (seriously hard), and every one can be solved with just the AQA instruction set. Your score is the total difficulty of everything you’ve solved, and the fewer instructions you use, the better. Solving one earns '+LabXP.CHALLENGE_XP_PER_DIFFICULTY+' XP per difficulty point, and solving it again on a later day earns half that as mastery XP.</p></div>'+
    '<div class="overview-card"><div class="overview-progress"><b>'+pointsEarned()+' / '+maxPoints+'</b><span>points · '+solved+' of '+CHALLENGES.length+' solved</span>'+progressBar(solved,CHALLENGES.length)+'</div><button type="button" class="btn" data-random-challenge>Surprise me →</button></div>'+
    '<div class="filter-bar"><label class="search"><span aria-hidden="true">⌕</span><input id="challenge-search" type="search" placeholder="Search challenges" value="'+escapeHTML(challengeFilters.query)+'" aria-label="Search challenges"></label>'+
    '<select id="challenge-tag" aria-label="Topic"><option value="all">All topics</option>'+tags.map(t=>'<option value="'+t+'"'+(challengeFilters.tag===t?' selected':'')+'>'+escapeHTML(t)+'</option>').join('')+'</select>'+
@@ -391,7 +394,7 @@ const Pages={
   const challenge=CHALLENGES.find(c=>c.id===id);if(!challenge){navigate('challenges');return;}
   document.title=challenge.title+' · Assembly Lab';
   const solved=challengeSolved(id);
-  shell('<div class="task-page"><div class="crumbs"><a href="#/challenges">← All challenges</a></div><div class="title-row"><div><div class="eyebrow">CHALLENGE · '+challenge.tags.map(escapeHTML).join(' · ').toUpperCase()+'</div><h1>'+escapeHTML(challenge.title)+'</h1></div>'+difficultyMeter(challenge.difficulty)+'</div>'+
+  shell('<div class="task-page"><div class="crumbs"><a href="#/challenges">← All challenges</a></div><div class="title-row"><div><div class="eyebrow">CHALLENGE · '+challenge.tags.map(escapeHTML).join(' · ').toUpperCase()+'</div><h1>'+escapeHTML(challenge.title)+'</h1></div>'+'<div class="title-badges">'+XP.badge('challenge',challenge)+difficultyMeter(challenge.difficulty)+'</div></div>'+
    '<div class="task-layout"><div class="brief"><article class="task-card'+(solved?' solved':'')+'" id="task-card"><div class="label">The challenge</div><div class="task-text">'+challenge.task+'</div>'+examplesTable(challenge)+'<div id="success-slot">'+(solved?successBanner('challenge',challenge,true):'')+'</div><div id="help-slot">'+helpBlock('challenge',challenge)+'</div></article>'+referenceCard(true)+
    '<div class="pager">'+neighbourChallenges(challenge)+'</div></div>'+
    Workspace.markup(challenge,'challenge',challenge.id+'.asm')+'</div></div>','challenges');
@@ -409,9 +412,9 @@ const Pages={
   const units=UNITS.map(u=>{const ls=LESSONS.filter(l=>l.unit===u.id),d=ls.filter(l=>lessonDone(l.id)).length;return '<div class="progress-row"><span><b>Unit '+u.id+': '+escapeHTML(u.title)+'</b><small>'+u.level+'</small></span>'+progressBar(d,ls.length)+'<span class="progress-count">'+d+' / '+ls.length+'</span></div>';}).join('');
   const bars=Array.from({length:10},(_,i)=>{const d=i+1,all=CHALLENGES.filter(c=>c.difficulty===d).length,s=solved.filter(c=>c.difficulty===d).length;return '<div class="difficulty-bar"><div class="difficulty-bar-track"><i class="d'+d+'" style="height:'+(all?100*s/all:0)+'%"></i></div><b>'+d+'</b><small>'+s+'/'+all+'</small></div>';}).join('');
   shell('<div class="page-intro"><div class="eyebrow">ASSEMBLY LAB · PROGRESS</div><h1>See how far you’ve come.</h1><p>Saved to your account, on every device.</p></div>'+
-   '<div class="stat-grid"><div class="stat"><b>'+done+' / '+LESSONS.length+'</b><span>Lessons complete</span></div><div class="stat"><b>'+solved.length+' / '+CHALLENGES.length+'</b><span>Challenges solved</span></div><div class="stat"><b>'+pointsEarned()+'</b><span>Challenge points</span></div><div class="stat"><b>'+(hardest||'–')+'</b><span>Hardest difficulty solved</span></div></div>'+
+   XP.progressPanel((kind,task)=>'#/'+kind+'/'+task.id)+'<div class="stat-grid"><div class="stat"><b>'+done+' / '+LESSONS.length+'</b><span>Lessons complete</span></div><div class="stat"><b>'+solved.length+' / '+CHALLENGES.length+'</b><span>Challenges solved</span></div><div class="stat"><b>'+pointsEarned()+'</b><span>Challenge points</span></div><div class="stat"><b>'+(hardest||'–')+'</b><span>Hardest difficulty solved</span></div></div>'+
    '<section class="panel"><h2>Lessons by unit</h2>'+units+'</section><section class="panel"><h2>Challenges solved by difficulty</h2><div class="difficulty-bars">'+bars+'</div></section>'+
-   '<section class="panel subtle"><p>Reset clears lesson completion, solved challenges and all saved code in Assembly Lab.</p><button type="button" class="btn light" data-reset-progress>Reset Assembly Lab progress</button></section>','progress');
+   '<section class="panel subtle"><p>Reset clears lesson completion, solved challenges, XP, mastery and all saved code in Assembly Lab.</p><button type="button" class="btn light" data-reset-progress>Reset Assembly Lab progress</button></section>','progress');
  },
  completed(kind,task,assembled){
   if(kind==='lesson'){
@@ -423,6 +426,8 @@ const Pages={
    progress.challenges[task.id]={solved:true,bestInstructions:best};persist();
    Output.add(first?'🎉 Challenge solved! +'+task.difficulty+' point'+(task.difficulty===1?'':'s')+'. Your program uses '+count+' instructions.':count<(record.bestInstructions||Infinity)?'🎉 New best: '+count+' instructions.':'Solved again in '+count+' instructions (best '+best+').','ok');
   }
+  const reward=XP.complete(kind,task,document.querySelector('[data-action="submit"]'));
+  Output.add(reward.message,reward.type==='rested'?'dim':'ok');
   const slot=$('#success-slot');if(slot)slot.innerHTML=successBanner(kind,task,false);
   window.Confetti?.burst();
   $('#task-card')?.classList.add('solved');
@@ -443,7 +448,7 @@ function lessonCatalogue(){
   const unitDone=all.filter(l=>lessonDone(l.id)).length;
   return '<section class="unit"><header><span class="level level-'+unit.level.toLowerCase()+'">'+unit.level+'</span><h2>Unit '+unit.id+': '+escapeHTML(unit.title)+'</h2><small>'+unitDone+' / '+all.length+' done</small><p>'+escapeHTML(unit.summary)+'</p></header><div class="lesson-list">'+lessons.map(lesson=>{
    const number=LESSONS.indexOf(lesson)+1,done=lessonDone(lesson.id);
-   return '<a class="lesson-row'+(done?' done':'')+'" href="#/lesson/'+lesson.id+'"><span class="lesson-number">'+(done?'✓':number)+'</span><span class="lesson-copy"><strong>'+escapeHTML(lesson.title)+'</strong><span>'+lesson.introduces.map(t=>'<code>'+escapeHTML(t)+'</code>').join(' ')+'</span></span><span class="go">›</span></a>';
+   return '<a class="lesson-row'+(done?' done':'')+'" href="#/lesson/'+lesson.id+'"><span class="lesson-number">'+(done?'✓':number)+'</span><span class="lesson-copy"><strong>'+escapeHTML(lesson.title)+'</strong><span>'+lesson.introduces.map(t=>'<code>'+escapeHTML(t)+'</code>').join(' ')+'</span></span>'+XP.dots('lesson',lesson.id)+'<span class="go">›</span></a>';
   }).join('')+'</div></section>';
  }).join('');
  return html||'<p class="empty">No lessons match your search.</p>';
@@ -456,7 +461,7 @@ function filteredChallenges(){
 }
 function challengeCards(){
  const list=filteredChallenges();
- return list.length?list.map(c=>{const record=progress.challenges[c.id];return '<a class="challenge-card'+(record?.solved?' solved':'')+'" href="#/challenge/'+c.id+'"><span class="difficulty-badge d'+c.difficulty+'" title="Difficulty '+c.difficulty+' of 10">'+c.difficulty+'</span><span class="challenge-copy"><strong>'+escapeHTML(c.title)+'</strong><span class="tags">'+c.tags.map(t=>'<span>'+escapeHTML(t)+'</span>').join('')+'</span>'+(record?.solved?'<small class="best">Best: '+record.bestInstructions+' instructions</small>':'')+'</span>'+(record?.solved?'<span class="solved-mark" aria-label="Solved">✓</span>':'')+'</a>';}).join(''):'<p class="empty">No challenges match these filters.</p>';
+ return list.length?list.map(c=>{const record=progress.challenges[c.id];return '<a class="challenge-card'+(record?.solved?' solved':'')+'" href="#/challenge/'+c.id+'"><span class="difficulty-badge d'+c.difficulty+'" title="Difficulty '+c.difficulty+' of 10">'+c.difficulty+'</span><span class="challenge-copy"><strong>'+escapeHTML(c.title)+'</strong><span class="tags">'+c.tags.map(t=>'<span>'+escapeHTML(t)+'</span>').join('')+'</span>'+(record?.solved?'<small class="best">Best: '+record.bestInstructions+' instructions</small>'+XP.dots('challenge',c.id):'')+'</span>'+(record?.solved?'<span class="solved-mark" aria-label="Solved">✓</span>':'')+'</a>';}).join(''):'<p class="empty">No challenges match these filters.</p>';
 }
 function neighbourChallenges(challenge){
  const sorted=[...CHALLENGES].sort((a,b)=>a.difficulty-b.difficulty||CHALLENGES.indexOf(a)-CHALLENGES.indexOf(b));
@@ -491,10 +496,10 @@ function learnBlocks(blocks){
 function lessonChooser(lesson){
  const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit);
  const hasCode=progress.code['lesson:'+lesson.id]!=null;
- shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div><span class="done-badge">✓ Complete</span></div>'+
-  '<section class="lesson-choice"><h2>You’ve already completed this lesson</h2><p>What would you like to do?</p><div class="lesson-choice-options">'+
+ shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+XP.badge('lesson',lesson)+'</div>'+
+  '<section class="lesson-choice"><h2>You’ve already completed this lesson</h2><p>What would you like to do?</p>'+XP.strip('lesson',lesson,'')+'<div class="lesson-choice-options">'+
   '<button type="button" class="lesson-choice-card" data-lesson-view><b>See my completed code</b><span>Open the lesson with the code you saved'+(hasCode?'':' (none was saved, so you’ll see the starting code)')+'.</span></button>'+
-  '<button type="button" class="lesson-choice-card" data-lesson-redo><b>Reset and do it again</b><span>Clear your saved code and start from scratch. You keep your completion and XP.</span></button></div></section></div>','lessons');
+  '<button type="button" class="lesson-choice-card" data-lesson-redo><b>Reset and do it again</b><span>Clear your saved code and start from scratch. Pass it again for <strong>+'+XP.masteryXP('lesson',lesson)+' mastery XP</strong> (once a day). You keep your completion and XP.</span></button></div></section></div>','lessons');
 }
 function helpBlock(kind,task){
  const key=kind+':'+task.id,hints=task.hints||[],shown=helpState.key===key?helpState.hints:0;
@@ -505,7 +510,11 @@ function helpBlock(kind,task){
   (task.solution&&!solutionOpen?'<button type="button" class="btn ghost" data-solution="'+(solved||struggling?'open':'ask')+'">Show '+(solved?'a model':'the')+' solution</button>':'')+'</div>'+
   (solutionOpen?'<div class="solution"><div class="code-caption">Model solution</div>'+staticCode(task.solution)+'<p class="small">There’s nearly always more than one good answer. If yours passes every test, it’s right.</p></div>':'')+'</div>';
 }
+/* The success banner, with where this lesson or challenge is on the mastery track. */
 function successBanner(kind,task,already){
+ return successBannerCore(kind,task,already)+XP.strip(kind,task,'<button type="button" class="btn light" '+(kind==='lesson'?'data-lesson-redo':'data-action="reset"')+'>Redo from scratch</button>');
+}
+function successBannerCore(kind,task,already){
  if(kind==='lesson'){
   const next=LESSONS[LESSONS.indexOf(task)+1];
   return '<div class="success"><b>✓ Lesson complete'+(already?'':'!')+'</b><span>'+(next?'Next: '+escapeHTML(next.title):'That’s everything AQA asks for. Time for some challenges.')+'</span>'+(next?'<a class="btn" href="#/lesson/'+next.id+'">Next lesson →</a>':'<a class="btn" href="#/challenges">Challenges →</a>')+'</div>';
@@ -546,7 +555,7 @@ document.addEventListener('click',event=>{
   if(data.solution==='ask'&&!confirm('See the solution now? You’ll learn more if you try a bit longer or use a hint first.'))return;
   const key=Workspace.kind+':'+Workspace.task.id;if(helpState.key!==key)helpState={key,hints:0,solution:false};helpState.solution=true;Pages.refreshHelp();return;
  }
- if(data.resetProgress!==undefined&&confirm('Reset all Assembly Lab progress and saved code?')){progress=freshProgress();persist();Pages.progress();}
+ if(data.resetProgress!==undefined&&confirm('Reset all Assembly Lab progress and saved code?')){progress=freshProgress();XP.ensure();persist();Pages.progress();}
 });
 document.addEventListener('input',event=>{
  const el=event.target;
@@ -562,6 +571,6 @@ document.addEventListener('change',event=>{
 
 Account.start({key:STORAGE_KEY,home:false,merge:mergeProgress,
  onSync:ok=>{storageOK=ok;},
- onReady:data=>{progress={...freshProgress(),...(data||{})};$('#app').innerHTML='';render();}
+ onReady:data=>{progress={...freshProgress(),...(data||{})};XP.ensure();$('#app').innerHTML='';render();}
 });
 })();
