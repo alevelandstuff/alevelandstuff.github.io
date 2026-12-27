@@ -74,6 +74,26 @@ function recordAnswer(chId,typeId,correct){
  progress.last=chId;persist();
 }
 function chapterMastery(ch){const n=ch.types.length;return n?ch.types.reduce((s,t)=>s+typeState(ch.id,t.id).m,0)/(3*n):0;}
+/* Answer bars: green for correct, red for incorrect, neutral for not yet answered */
+const answerLabel=(correct,incorrect)=>Math.round(correct)+' correct, '+Math.round(incorrect)+' incorrect';
+function answerBarHTML(cls,correct,incorrect,total,label){
+ const share=n=>total?100*n/total:0;
+ return '<div class="'+cls+' answer-bar" role="img" aria-label="'+label+'" title="'+label+'"><i class="answer-correct" style="width:'+share(correct)+'%"></i><i class="answer-incorrect" style="width:'+share(incorrect)+'%"></i></div>';
+}
+function updateAnswerBar(bar,correct,incorrect,total){
+ bar.querySelector('.answer-correct').style.width=(total?100*correct/total:0)+'%';
+ bar.querySelector('.answer-incorrect').style.width=(total?100*incorrect/total:0)+'%';
+ const label=answerLabel(correct,incorrect);bar.setAttribute('aria-label',label);bar.title=label;
+}
+/* Each question type is one equal slice of the chapter bar, split by how often it was answered correctly */
+function chapterAnswerBar(ch,cls){
+ let correct=0,incorrect=0,right=0,wrong=0;
+ for(const type of ch.types){
+  const {c,w}=typeState(ch.id,type.id);if(!(c+w))continue;
+  correct+=c/(c+w);incorrect+=w/(c+w);right+=c;wrong+=w;
+ }
+ return answerBarHTML(cls,correct,incorrect,ch.types.length,answerLabel(right,wrong));
+}
 function chapterStars(ch){
  return (progress.lessons[ch.id]?1:0)+(ch.types.length&&ch.types.every(t=>typeState(ch.id,t.id).m>=2)?1:0)+((progress.tests[ch.id]?.best||0)>=PASS_MARK?1:0);
 }
@@ -386,7 +406,7 @@ function viewHome(){
  const chapters=CHAPTERS.filter(c=>c.unit===unit.id);
  const unitCard=ch=>{
   const stars=chapterStars(ch),m=chapterMastery(ch);
-  return '<a class="ch-card'+(stars===3?' done':'')+'" href="#/c/'+ch.id+'"><span class="ch-year">'+(LAB.yearLabel?LAB.yearLabel(ch):(ch.year===1?'YEAR 1':'YEAR 2'))+'</span><span class="ch-num">'+ch.num+'</span><h3>'+esc(ch.title)+'</h3><p>'+esc(ch.blurb)+'</p><div class="mastery-label"><span>Mastery '+dotsHTML(lessonRank(ch.id))+'</span><b>'+Math.round(100*m)+'%</b></div><div class="minibar"><i style="width:'+Math.round(100*m)+'%"></i></div><div class="ch-meta"><span>'+ch.types.length+' question types</span>'+starsHTML(stars)+'</div></a>';
+  return '<a class="ch-card'+(stars===3?' done':'')+'" href="#/c/'+ch.id+'"><span class="ch-year">'+(LAB.yearLabel?LAB.yearLabel(ch):(ch.year===1?'YEAR 1':'YEAR 2'))+'</span><span class="ch-num">'+ch.num+'</span><h3>'+esc(ch.title)+'</h3><p>'+esc(ch.blurb)+'</p><div class="mastery-label"><span>Mastery '+dotsHTML(lessonRank(ch.id))+'</span><b>'+Math.round(100*m)+'%</b></div>'+chapterAnswerBar(ch,'minibar')+'<div class="ch-meta"><span>'+ch.types.length+' question types</span>'+starsHTML(stars)+'</div></a>';
  };
  setContent(
   '<section class="hero"><div><div class="eyebrow">'+esc(LAB.hero.eyebrow)+'</div><h1>'+greeting+'</h1><p>Every chapter has a lesson with worked examples, practice for every question type, and a chapter test. Earn XP, keep your streak, collect three stars.</p><div class="btn-row">'+
@@ -495,7 +515,7 @@ function viewPractise(ch,head){
  const sess={answered:0,correct:0,combo:0,xp:0,lastType:null};
  const chips='<div class="type-picker" role="group" aria-label="Question type"><a class="type-chip'+(chosen?'':' active')+'" href="#/c/'+ch.id+'/practise" style="text-decoration:none">🎯 Mixed (adapts to you)</a>'+
   ch.types.map(t=>'<a class="type-chip'+(chosen===t?' active':'')+'" href="#/c/'+ch.id+'/practise/'+t.id+'" style="text-decoration:none">'+esc(t.name)+' '+dotsHTML(typeState(ch.id,t.id).m)+'</a>').join('')+'</div>';
- const c=setContent(head+chips+'<div class="practice"><div id="qslot"></div><aside class="side-panel" id="sess"></aside></div>');
+ const c=setContent(head+chips+'<div class="session-bar practice-bar">'+answerBarHTML('track',0,0,0,answerLabel(0,0))+'</div><div class="practice"><div id="qslot"></div><aside class="side-panel" id="sess"></aside></div>');
  const side=()=>{c.querySelector('#sess').innerHTML='<h4>This session</h4><div class="side-row"><span>Answered</span><b>'+sess.answered+'</b></div><div class="side-row"><span>Correct</span><b>'+sess.correct+'</b></div><div class="side-row"><span>Combo</span><span class="combo">'+(sess.combo>1?'🔥 ×'+sess.combo:'–')+'</span></div><div class="side-row"><span>XP earned</span><b>'+sess.xp+'</b></div><h4 style="margin-top:16px">Chapter mastery</h4><div class="xpbar"><i style="width:'+Math.round(100*chapterMastery(ch))+'%"></i></div><div class="side-row" style="margin-top:6px"><span>Stars</span>'+starsHTML(chapterStars(ch))+'</div><div style="margin-top:12px;display:grid;gap:8px"><a class="btn small light" href="#/c/'+ch.id+'">Back to the lesson</a><a class="btn small" href="#/c/'+ch.id+'/test" style="color:#fff">Take the chapter test</a></div>';};
  const next=()=>{
   const t=chosen||pickType(ch,sess.lastType);sess.lastType=t.id;
@@ -504,6 +524,7 @@ function viewPractise(ch,head){
    const before=chapterStars(ch);
    recordAnswer(ch.id,t.id,r.correct);sess.answered++;
    if(r.correct){sess.correct++;sess.combo++;}else sess.combo=0;
+   updateAnswerBar(c.querySelector('.practice-bar .answer-bar'),sess.correct,sess.answered-sess.correct,sess.answered);
    const xp=xpFor_(r,sess.combo-1);sess.xp+=xp;addXP(xp,r.anchor);
    if(chapterStars(ch)>before)toast('New star earned in '+ch.title+' ★');
    side();ctl.next('Next question',next);
@@ -522,15 +543,16 @@ function buildItems(pool,count){
 }
 function runSession(cfg){
  const s={i:0,results:[],start:Date.now(),items:cfg.items};
- const c=setContent((cfg.head||'')+'<div class="session-bar"><div class="track"><i style="width:0%"></i></div><span class="timer" id="timer">0:00</span></div><div id="qslot"></div>');
+ const c=setContent((cfg.head||'')+'<div class="session-bar">'+answerBarHTML('track',0,0,0,answerLabel(0,0))+'<span class="timer" id="timer">0:00</span></div><div id="qslot"></div>');
  const tick=()=>{const sec=Math.floor((Date.now()-s.start)/1000);const el=$('#timer');if(el)el.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');};
  timers.push(setInterval(tick,1000));
  const show=()=>{
-  const it=s.items[s.i];c.querySelector('.track i').style.width=pct(s.i,s.items.length)+'%';
-  const Q=buildQuestion(it.ch,it.t,it.seed);
+  const it=s.items[s.i];const Q=buildQuestion(it.ch,it.t,it.seed);
   const ctl=mountQuestion(c.querySelector('#qslot'),Q,{mode:'test',attempts:1,hints:false,onDone:r=>{
    recordAnswer(it.ch.id,it.t.id,r.correct);
    s.results.push({it,r,marks:Q.marks,got:r.correct?Q.marks:Math.floor(Q.marks*r.partsCorrect/Math.max(1,r.partsTotal))});
+   const right=s.results.filter(x=>x.r.correct).length;
+   updateAnswerBar(c.querySelector('.session-bar .answer-bar'),right,s.results.length-right,s.items.length);
    addXP(r.correct?6+Q.marks*2:0,r.anchor);
    s.i++;ctl.next(s.i<s.items.length?'Next question':'See results',()=>s.i<s.items.length?show():finish());
   }});
@@ -734,7 +756,7 @@ function viewProgress(){
   '<div class="stat-grid"><div class="stat"><b>'+lessons+'/'+CHAPTERS.length+'</b><span>lessons learned</span></div><div class="stat"><b>'+passed+'/'+CHAPTERS.length+'</b><span>chapter tests passed</span></div><div class="stat"><b>'+todayCount()+'/'+progress.goal+'</b><span>today’s goal</span></div><div class="stat"><b>'+progress.sortBest+'/'+(LAB.sort.rounds||15)+'</b><span>'+esc(LAB.sort.title)+' best</span></div></div>'+
   masteryStats()+
   '<section class="block"><h2>Revisit these</h2>'+(weak.length?weak.map(x=>'<div class="prog-row"><a href="#/c/'+x.ch.id+'/practise/'+x.t.id+'">'+esc(x.t.name)+' <span style="color:var(--muted);font-weight:400">· '+esc(x.ch.title)+'</span></a>'+dotsHTML(x.s.m)+'<a class="btn small light" href="#/c/'+x.ch.id+'/practise/'+x.t.id+'">Practise</a></div>').join(''):'<p class="empty">Nothing to revisit yet. Questions you get wrong will show up here.</p>')+'</section>'+
-  UNITS.map(u=>'<section class="block"><h2>'+u.name+'</h2>'+CHAPTERS.filter(c=>c.unit===u.id).map(ch=>'<div class="prog-row"><a href="#/c/'+ch.id+'">'+ch.num+'. '+esc(ch.title)+'</a><div class="minibar hide-sm" style="margin:0"><i style="width:'+Math.round(100*chapterMastery(ch))+'%"></i></div>'+starsHTML(chapterStars(ch))+'</div>').join('')+'</section>').join('')+
+  UNITS.map(u=>'<section class="block"><h2>'+u.name+'</h2>'+CHAPTERS.filter(c=>c.unit===u.id).map(ch=>'<div class="prog-row"><a href="#/c/'+ch.id+'">'+ch.num+'. '+esc(ch.title)+'</a>'+chapterAnswerBar(ch,'minibar hide-sm')+''+starsHTML(chapterStars(ch))+'</div>').join('')+'</section>').join('')+
   '<section class="block"><h2>Daily goal</h2><p>How many correct answers a day should count as your goal?</p><div class="seg" id="goal">'+[5,10,20,30].map(n=>'<button type="button" data-goal="'+n+'" class="'+(progress.goal===n?'on':'')+'">'+n+'</button>').join('')+'</div></section>');
  $('#goal').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;progress.goal=+b.dataset.goal;persist();viewProgress();});
 }

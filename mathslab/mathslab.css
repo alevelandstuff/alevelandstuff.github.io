@@ -381,3 +381,10 @@ a{color:var(--brand)}
 .ready-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ready-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:var(--ink);text-decoration:none;background:#fff}.ready-row:hover{border-color:var(--good)}.ready-row span{flex:1;min-width:0;font-weight:600;font-size:14px}.ready-row b{color:#b77900;font-size:13px;white-space:nowrap}
 @media(max-width:760px){.ready-list{grid-template-columns:minmax(0,1fr)}}
+/* Answer bars: green correct, red incorrect */
+.answer-bar{display:flex}
+.answer-bar i,.session-bar .answer-bar i,.minibar.answer-bar i{flex:none;height:100%;border-radius:0;transition:width .5s var(--ease)}
+.answer-bar .answer-correct,.session-bar .answer-bar .answer-correct,.minibar.answer-bar .answer-correct{background:#70a849}
+.answer-bar .answer-incorrect,.session-bar .answer-bar .answer-incorrect,.minibar.answer-bar .answer-incorrect{background:#d96059}
+.session-bar .answer-bar{display:flex}
+.practice-bar{margin-bottom:16px}
