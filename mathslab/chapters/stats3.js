@@ -210,13 +210,13 @@ types:[
   const sigma=Math.abs(a-mu)/z;
   return {q:T`The random variable $X \sim \mathrm{N}(${mu}, \sigma^2)$. Given that $\mathrm{P}(X ${above?'>':'<'} ${a}) = ${p}$, find $\sigma$ to 3 significant figures.`,a:{type:'num',value:sigma,show:sf(sigma,3)},
    hint:'Find the z-value for this tail probability from the percentage points table, then form an equation by standardising.',
-   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`$\dfrac{${a} - ${mu}}{\sigma} = ${above?'':'-'}${z}$`],['Solve',T`$\sigma = ${sf(sigma,3)}$`]]};
+   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`Standardise using $z = \dfrac{x - \mu}{\sigma}$, with $x = ${a}$ and $\mu = ${mu}$:<br>$\dfrac{${a} - ${mu}}{\sigma} = ${above?'':'-'}${z}$`],['Solve',T`Rearrange for $\sigma$:<br>$\sigma = \dfrac{${above?a:mu} - ${above?mu:a}}{${z}} = \dfrac{${num(Math.abs(a-mu),2)}}{${z}} = ${sf(sigma,3)}$`]]};
  }},
  {id:'find-mu',name:'Finding μ',marks:3,gen(r){
   const [p,z]=r.pick(NP.filter(([p])=>p>=0.005)),s=r.int(2,12),mu=r.int(20,80),above=r.chance(.5),a=+(above?mu+z*s:mu-z*s).toFixed(1),muCalc=above?a-z*s:a+z*s;
   return {q:T`The random variable $X \sim \mathrm{N}(\mu, ${s*s})$. Given that $\mathrm{P}(X ${above?'>':'<'} ${a}) = ${p}$, find $\mu$ to 3 significant figures.`,a:{type:'num',value:muCalc,show:sf(muCalc,3)},
    hint:`The variance is ${s*s}, so σ = ${s}. Find the z-value for the tail probability, then form an equation.`,
-   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`$\dfrac{${a} - \mu}{${s}} = ${above?'':'-'}${z}$`],['Solve',T`$\mu = ${a} ${above?'-':'+'} ${z} \times ${s} = ${sf(muCalc,3)}$`]]};
+   steps:[['z-value',zText(p,z,above)],zCalc(p,above),['Equation',T`Standardise using $z = \dfrac{x - \mu}{\sigma}$, with $x = ${a}$ and $\sigma = ${s}$:<br>$\dfrac{${a} - \mu}{${s}} = ${above?'':'-'}${z}$`],['Solve',T`$\mu = ${a} ${above?'-':'+'} ${z} \times ${s} = ${sf(muCalc,3)}$`]]};
  }},
  {id:'find-mu-sigma',name:'Finding μ and σ together',marks:5,gen(r){
   const [[p1,z1],[p2,z2]]=r.shuffle(NP.filter(([p])=>p>=0.01&&p<=0.3)).slice(0,2),mu=r.int(40,90),s=r.int(3,12);
@@ -224,7 +224,7 @@ types:[
   return {q:T`The heights, $X$ cm, of a type of plant are modelled by $\mathrm{N}(\mu, \sigma^2)$. ${num(p1*100,1)}% of plants are taller than ${hi} cm and ${num(p2*100,1)}% are shorter than ${lo} cm. Find $\mu$ and $\sigma$, to 3 significant figures.`,
    parts:[{label:'$\\mu =$',a:{type:'num',value:muC,show:sf(muC,3)}},{label:'$\\sigma =$',a:{type:'num',value:sigma,show:sf(sigma,3)}}],
    hint:'Write one standardising equation for each piece of information, then solve them simultaneously.',
-   steps:[['z-values',T`$\mathrm{P}(Z > ${z1}) = ${p1}$ and $\mathrm{P}(Z < -${z2}) = ${p2}$`],zCalc(p1,true),zCalc(p2,false),['Equations',T`$${hi} - \mu = ${z1}\sigma$ and $${lo} - \mu = -${z2}\sigma$`],['Subtract',T`$${num(hi-lo,2)} = ${num(z1+z2,4)}\sigma \Rightarrow \sigma = ${sf(sigma,3)}$`],['Find μ',T`$\mu = ${hi} - ${z1} \times ${sf(sigma,4)} = ${sf(muC,3)}$`]]};
+   steps:[['z-values',T`$\mathrm{P}(Z > ${z1}) = ${p1}$ and $\mathrm{P}(Z < -${z2}) = ${p2}$`],zCalc(p1,true),zCalc(p2,false),['Equations',T`Standardise each value using $z = \dfrac{x - \mu}{\sigma}$:<br>$\dfrac{${hi} - \mu}{\sigma} = ${z1} \Rightarrow ${hi} - \mu = ${z1}\sigma$<br>$\dfrac{${lo} - \mu}{\sigma} = -${z2} \Rightarrow ${lo} - \mu = -${z2}\sigma$`],['Subtract',T`$${num(hi-lo,2)} = ${num(z1+z2,4)}\sigma \Rightarrow \sigma = ${sf(sigma,3)}$`],['Find μ',T`$\mu = ${hi} - ${z1} \times ${sf(sigma,4)} = ${sf(muC,3)}$`]]};
  }},
  {id:'approx',name:'Normal approximation to the binomial',marks:5,booklet:['binomDist'],gen(r){
   const n=r.pick([50,60,80,100,120,150,200]),p=r.pick([0.35,0.4,0.45,0.5,0.55,0.6]),mu=n*p,v=n*p*(1-p),s=Math.sqrt(v);
