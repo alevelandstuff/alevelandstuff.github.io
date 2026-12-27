@@ -516,6 +516,11 @@ function viewPractise(ch,head){
  const chips='<div class="type-picker" role="group" aria-label="Question type"><a class="type-chip'+(chosen?'':' active')+'" href="#/c/'+ch.id+'/practise" style="text-decoration:none">🎯 Mixed (adapts to you)</a>'+
   ch.types.map(t=>'<a class="type-chip'+(chosen===t?' active':'')+'" href="#/c/'+ch.id+'/practise/'+t.id+'" style="text-decoration:none">'+esc(t.name)+' '+dotsHTML(typeState(ch.id,t.id).m)+'</a>').join('')+'</div>';
  const c=setContent(head+chips+'<div class="session-bar practice-bar">'+answerBarHTML('track',0,0,0,answerLabel(0,0))+'</div><div class="practice"><div id="qslot"></div><aside class="side-panel" id="sess"></aside></div>');
+ /* The type chips and header stars are drawn once, so redraw them as answers change mastery */
+ const refreshMastery=()=>{
+  c.querySelectorAll('.type-picker .dots').forEach((dots,i)=>{dots.outerHTML=dotsHTML(typeState(ch.id,ch.types[i].id).m);});
+  const stars=c.querySelector('.ch-head .stars');if(stars)stars.outerHTML=starsHTML(chapterStars(ch));
+ };
  const side=()=>{c.querySelector('#sess').innerHTML='<h4>This session</h4><div class="side-row"><span>Answered</span><b>'+sess.answered+'</b></div><div class="side-row"><span>Correct</span><b>'+sess.correct+'</b></div><div class="side-row"><span>Combo</span><span class="combo">'+(sess.combo>1?'🔥 ×'+sess.combo:'–')+'</span></div><div class="side-row"><span>XP earned</span><b>'+sess.xp+'</b></div><h4 style="margin-top:16px">Chapter mastery</h4><div class="xpbar"><i style="width:'+Math.round(100*chapterMastery(ch))+'%"></i></div><div class="side-row" style="margin-top:6px"><span>Stars</span>'+starsHTML(chapterStars(ch))+'</div><div style="margin-top:12px;display:grid;gap:8px"><a class="btn small light" href="#/c/'+ch.id+'">Back to the lesson</a><a class="btn small" href="#/c/'+ch.id+'/test" style="color:#fff">Take the chapter test</a></div>';};
  const next=()=>{
   const t=chosen||pickType(ch,sess.lastType);sess.lastType=t.id;
@@ -527,7 +532,7 @@ function viewPractise(ch,head){
    updateAnswerBar(c.querySelector('.practice-bar .answer-bar'),sess.correct,sess.answered-sess.correct,sess.answered);
    const xp=xpFor_(r,sess.combo-1);sess.xp+=xp;addXP(xp,r.anchor);
    if(chapterStars(ch)>before)toast('New star earned in '+ch.title+' ★');
-   side();ctl.next('Next question',next);
+   side();refreshMastery();ctl.next('Next question',next);
   }});
   c.querySelector('#qslot').scrollIntoView({block:'nearest'});
  };
