@@ -749,7 +749,7 @@ def kmeans_plus_plus(X, k, rng):
 `},
 
 {id:'xor-network',title:'Solve XOR by hand',difficulty:6,tags:['neural'],
- task:'<p>The perceptron can’t learn XOR, but a network with a hidden layer can. Write <code>train_xor(seed)</code> in NumPy (no <code>lab.nn</code>): a network with 2 inputs, a hidden layer of 8 tanh units and one sigmoid output and a sigmoid output, trained with full-batch gradient descent on the four XOR examples using binary cross-entropy. Return a function <code>predict(X)</code> giving 0/1 for each row. It must get all four right.</p>',
+ task:'<p>The perceptron can’t learn XOR, but a network with a hidden layer can. Write <code>train_xor(seed)</code> in NumPy (no <code>lab.nn</code>): a network with 2 inputs, a hidden layer of 8 tanh units and one sigmoid output, trained with full-batch gradient descent on the four XOR examples using binary cross-entropy. Return a function <code>predict(X)</code> giving 0/1 for each row. It must get all four right.</p>',
  starter:py`
 import numpy as np
 

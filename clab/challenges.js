@@ -1067,7 +1067,7 @@ int main(void) {
 }`},
 
 {id:'second-largest',title:'Second largest',difficulty:4,tags:['arrays'],
- task:'<p>Return the second-largest <b>different</b> value in the array, in one pass through it. The array always has at least two different values.</p><pre>{4, 9, 2, 9, 7} → 7</pre>',
+ task:'<p>Return the second-largest value in the array, <b>counting repeated values once</b>, in one pass through it. The array always has at least two different values.</p><pre>{4, 9, 2, 9, 7} → 7</pre>',
  starter:stub('int second_largest(const int numbers[], int length)'),
  tests:c`
 CHECK("{4, 9, 2, 9, 7}", second_largest((int[]){4, 9, 2, 9, 7}, 5), 7);
@@ -2824,7 +2824,7 @@ int main(void) {
 }`},
 
 {id:'number-words',title:'Numbers in words',difficulty:7,tags:['strings','recursion'],
- task:'<p>Write a number from 0 to 999,999 in British English words, using “and” before the last part when there are hundreds or thousands before it, and hyphens in numbers like forty-two.</p><pre>0      → "zero"\n42     → "forty-two"\n105    → "one hundred and five"\n1001   → "one thousand and one"\n999999 → "nine hundred and ninety-nine thousand nine hundred and ninety-nine"</pre>',
+ task:'<p>Write a number from 0 to 999,999 in British English words, putting “and” before the tens and units when there are hundreds or thousands in front of them, and hyphens in numbers like forty-two.</p><pre>0      → "zero"\n42     → "forty-two"\n105    → "one hundred and five"\n1001   → "one thousand and one"\n999999 → "nine hundred and ninety-nine thousand nine hundred and ninety-nine"</pre>',
  starter:stub('void number_to_words(int number, char result[])'),
  tests:c`
 char text[200];

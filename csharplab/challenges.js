@@ -411,7 +411,7 @@ public static class Solution
 }`},
 
 {id:'missing-number',title:'The missing number',difficulty:3,tags:['arrays','maths'],
- task:'<p>The array holds every number from 1 to n except one, in any order. Find the missing one.</p><pre>MissingNumber([3, 1, 5, 4]) → 2</pre>',
+ task:'<p>The array holds every number from 1 to n except one, in any order, so n is one more than the array’s length. Find the missing number (it could be n itself).</p><pre>MissingNumber([3, 1, 5, 4]) → 2</pre>',
  starter:stub('public static int MissingNumber(int[] numbers)'),
  tests:cs`
         t.Check("MissingNumber([3, 1, 5, 4])", () => Solution.MissingNumber(new[] { 3, 1, 5, 4 }), 2);
@@ -2000,7 +2000,7 @@ public static class Solution
 }`},
 
 {id:'number-words',title:'Numbers in words',difficulty:7,tags:['strings','recursion'],
- task:'<p>Write numbers from 0 to 999,999 in British English words, with “and” after hundreds and hyphens for tens and units:</p><pre>ToWords(0)      → "zero"\nToWords(42)     → "forty-two"\nToWords(115)    → "one hundred and fifteen"\nToWords(1005)   → "one thousand and five"\nToWords(123456) → "one hundred and twenty-three thousand four hundred and fifty-six"</pre>',
+ task:'<p>Write numbers from 0 to 999,999 in British English words. Put “and” before the tens and units when there are hundreds or thousands in front of them, and hyphens in numbers like forty-two:</p><pre>ToWords(0)      → "zero"\nToWords(42)     → "forty-two"\nToWords(115)    → "one hundred and fifteen"\nToWords(1005)   → "one thousand and five"\nToWords(123456) → "one hundred and twenty-three thousand four hundred and fifty-six"</pre>',
  starter:stub('public static string ToWords(int number)'),
  tests:cs`
         t.Check("ToWords(0)", () => Solution.ToWords(0), "zero");

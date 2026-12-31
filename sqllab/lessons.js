@@ -86,11 +86,11 @@ const LESSONS=[
   {relation:'Owner'},{relation:'Pet'},
   {p:'In <code>Pet</code>, <code>OwnerID</code> is a <b>foreign key</b>: a field that is the primary key of another table. It’s what links the two tables.'},
   {p:'To use both tables in one query, list them both in FROM, then <b>link them in WHERE</b> by matching the foreign key to the primary key.'},
-  {example:{title:'Worked example',question:'List the date and reason for each of Rex’s appointments, with his name.',code:"SELECT PetName, AppDate, Reason\nFROM Pet, Appointment\nWHERE Pet.PetID = Appointment.PetID\n  AND PetName = 'Rex'",notes:['Fields can come from either table.','Both tables, with a comma between.','The link: match each appointment to its pet.','Any other conditions go after AND.']}},
+  {example:{title:'Worked example',question:'For each of Rex’s appointments, list the pet’s name, the date and the reason.',code:"SELECT PetName, AppDate, Reason\nFROM Pet, Appointment\nWHERE Pet.PetID = Appointment.PetID\n  AND PetName = 'Rex'",notes:['Fields can come from either table.','Both tables, with a comma between.','The link: match each appointment to its pet.','Any other conditions go after AND.']}},
   {p:'<code>PetID</code> is in both tables, so you write <code>Pet.PetID</code> to say which one you mean. If a field is only in one table, the table name is optional.'},
   {warn:'If you forget the link, SQL pairs every pet with every appointment: 10 × 12 = 120 records, nearly all wrong.'}
  ],
- task:'List the <b>name of every dog</b> with its <b>owner’s name</b>.',
+ task:'For every <b>dog</b>, list the <b>dog’s name</b> and its <b>owner’s name</b>.',
  hints:['The names are <code>PetName</code> (in Pet) and <code>OwnerName</code> (in Owner), so you need both tables.','The link is <code>Pet.OwnerID = Owner.OwnerID</code>. Then add <code>AND Species = \'Dog\'</code>.'],
  solution:"SELECT PetName, OwnerName\nFROM Pet, Owner\nWHERE Pet.OwnerID = Owner.OwnerID\n  AND Species = 'Dog'"},
 

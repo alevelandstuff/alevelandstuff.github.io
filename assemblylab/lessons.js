@@ -217,7 +217,7 @@ const LESSONS=[
   {example:{title:'Worked example: keep only the lower 4 bits',memory:'Address 50 holds 182.',bits:'    10110110   (182)\nAND 00001111   (#15, the mask)\n  = 00000110   (6)',code:'LDR R0, 50\nAND R1, R0, #15\nSTR R1, 51\nHALT',notes:['R0 = 182 = 10110110.','The upper 4 bits are cleared and the lower 4 are kept: R1 = 6.','Address 51 = 6.','']}},
   {tip:'The register panel shows every value in binary too, so you can check your masks bit by bit.'}
  ],
- task:'A number is at address <b>100</b>. Store at address <b>101</b> the number with its <b>lower 4 bits cleared</b> to 0. Store at address <b>102</b> the number with its <b>rightmost bit set</b> to 1.',
+ task:'A number is at address <b>100</b>. Store at address <b>101</b> the number with its <b>lower 4 bits cleared</b> to 0. Store at address <b>102</b> the <b>original</b> number with its <b>rightmost bit set</b> to 1.',
  tests:[memoryInput(100,182),memoryInput(100,15),memoryInput(100,64)],random:()=>memoryInput(100,randomBetween(0,255)),
  expect:input=>({memory:{101:input.memory[100]&240,102:input.memory[100]|1}}),requires:['AND','ORR'],
  hints:['To clear the lower 4 bits, AND with a mask of 1s on top and 0s underneath: 11110000.','11110000 in denary is 240. To set bit 0, use <code>ORR</code> with <code>#1</code>.'],
@@ -229,7 +229,7 @@ const LESSONS=[
   {list:['<b>EOR</b> (exclusive or, XOR): the result bit is 1 if the two bits are <i>different</i>. So EOR with a 1 <b>flips</b> a bit and EOR with a 0 leaves it alone.','<b>MVN</b> (NOT) flips <i>every</i> bit. It only takes two operands: <code>MVN Rd, &lt;operand2&gt;</code>.']},
   {example:{title:'Worked example',memory:'R0 holds 15 = 00001111.',bits:'MVN 00001111 = 11110000 (240)\n    00001111\nEOR 00000101   (#5)\n  = 00001010   (10)',code:'MVN R1, R0\nEOR R2, R0, #5\nHALT',notes:['R1 = 240: every bit of R0 flipped.','R2 = 10: only the bits where the mask is 1 were flipped.','']}}
  ],
- task:'A number is at address <b>100</b>. Store its bitwise <b>NOT</b> at address <b>101</b>. Store at address <b>102</b> the number with its <b>lower 4 bits flipped</b> (and the upper 4 left alone).',
+ task:'A number is at address <b>100</b>. Store its bitwise <b>NOT</b> at address <b>101</b>. Store at address <b>102</b> the <b>original</b> number with its <b>lower 4 bits flipped</b> (and the upper 4 left alone).',
  tests:[memoryInput(100,15),memoryInput(100,170),memoryInput(100,0)],random:()=>memoryInput(100,randomBetween(0,255)),
  expect:input=>({memory:{101:255-input.memory[100],102:input.memory[100]^15}}),requires:['MVN','EOR'],
  hints:['<code>MVN R1, R0</code> gives you NOT.','To flip only the lower 4 bits, EOR with the mask 00001111, which is 15.'],
@@ -242,7 +242,7 @@ const LESSONS=[
   {tip:'Bits shifted off the end are lost. Shift 10000001 left by 1 and you get 00000010, not 258.'},
   {example:{title:'Worked example',memory:'R0 holds 5 = 00000101.',bits:'LSL by 3: 00000101 → 00101000 (40 = 5 × 8)\nLSR by 1: 00000101 → 00000010 (2 = 5 ÷ 2, remainder lost)',code:'LSL R1, R0, #3\nLSR R2, R0, #1\nHALT',notes:['R1 = 5 × 2³ = 40.','R2 = 5 ÷ 2 = 2.','']}}
  ],
- task:'A number (0–63) is at address <b>100</b>. Store the number <b>× 4</b> at address <b>101</b> and the number <b>÷ 2</b> (whole number part only) at address <b>102</b>. Use shifts: no ADD allowed.',
+ task:'A number (0–63) is at address <b>100</b>. Multiply it by <b>4</b> and store the answer at address <b>101</b>. Divide the <b>original</b> number by <b>2</b> and store the whole-number part at address <b>102</b>. Use shifts: no ADD allowed.',
  tests:[memoryInput(100,5),memoryInput(100,63),memoryInput(100,0)],random:()=>memoryInput(100,randomBetween(0,63)),
  expect:input=>({memory:{101:input.memory[100]*4,102:Math.floor(input.memory[100]/2)}}),requires:['LSL','LSR'],forbids:['ADD'],forbidReason:'this lesson is about shifts.',
  hints:['× 4 = × 2², so shift left by 2.','÷ 2 = ÷ 2¹, so shift right by 1.'],

@@ -551,7 +551,7 @@ lab.show_boundary(lambda P: forward(P, params)[0], X, y, title="What the network
 lab.show_images(params["W1"].T[:16].reshape(16, 16, 16), cols=8, title="What 16 hidden neurons look for")`},
   {tip:'Always report accuracy on a <b>test set</b> the network never trained on. Training accuracy can be near 100% even when the network has partly memorised.'}
  ],
- task:'<p>Everything from the last lesson is provided. Write <code>accuracy(X, y, params)</code>, then train on the first 1500 digits and use the remaining 500 as a test set. Write <code>train_digits(X_train, y_train)</code> that returns trained <code>params</code> (choose your own settings, or use the table). The tests need over 90% on the test set.</p>',
+ task:'<p>Everything from the last lesson is provided. Write two functions.</p><ul><li><code>accuracy(X, y, params)</code> returns the fraction of rows the network classifies correctly.</li><li><code>train_digits(X_train, y_train)</code> trains a network and returns its <code>params</code> (choose your own settings, or use the table).</li></ul><p>The tests train on the first 1500 digits and need over 90% accuracy on the other 500.</p>',
  timeLimit:120,
  starter:py`
 import numpy as np
