@@ -63,6 +63,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 /* Machine state */
 .workspace{display:grid;gap:14px}
 .workspace .output{height:180px}
+@media(min-width:1181px){.task-side .output{height:clamp(130px,calc(100vh - 950px),180px)}}
 .machine{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .machine-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.machine-head h3{font-size:14px}.machine-head span{font-size:12px;color:var(--muted)}
 .machine-compare{font-family:var(--mono);font-size:12px;color:#5c4a3b;background:#f8f2ec;border-radius:8px;padding:5px 10px;margin-bottom:10px}

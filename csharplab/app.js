@@ -373,7 +373,7 @@ const Workspace=(()=>{
    Pages.refreshHelp();
   }
  }
- return {markup,mount,action,get task(){return task;},get kind(){return kind;}};
+ return {markup,mount,action:TaskColumn.follow(action),get task(){return task;},get kind(){return kind;}};
 })();
 
 const PLAYGROUND_STARTER='// A place to try anything. Press Run (or Ctrl + Enter).\n// Put keyboard input for Console.ReadLine() in "Program input" below.\n\nConsole.Write("What is your name? ");\nstring name = Console.ReadLine() ?? "friend";\nConsole.WriteLine();\nConsole.WriteLine($"Hello, {name}!");\n\nvar squares = Enumerable.Range(1, 5).Select(n => n * n);\nConsole.WriteLine("Squares: " + string.Join(", ", squares));\n';
@@ -433,10 +433,10 @@ const Pages={
   const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit),previous=LESSONS[index-1],next=LESSONS[index+1];
   const done=lessonDone(id)&&lessonChoice?.mode!=='redo';
   shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+'<div class="title-badges">'+XP.badge('lesson',lesson)+'</div>'+'</div>'+
-   '<div class="task-layout"><div class="brief"><details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
+   '<div class="task-layout lesson-layout"><div class="brief">'+TaskColumn.jumpButton+'<details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
+   '<div class="pager">'+(previous?'<a class="btn light" href="#/lesson/'+previous.id+'">← '+escapeHTML(previous.title)+'</a>':'<span></span>')+(next?'<a class="btn light" href="#/lesson/'+next.id+'">'+escapeHTML(next.title)+' →</a>':'')+'</div></div><div class="task-side">'+
    '<article class="task-card'+(done?' solved':'')+'" id="task-card"><div class="label">Your task</div><div class="task-text">'+lesson.task+'</div><div id="success-slot">'+(done?successBanner('lesson',lesson,true):'')+'</div><div id="help-slot">'+helpBlock('lesson',lesson)+'</div></article>'+
-   '<div class="pager">'+(previous?'<a class="btn light" href="#/lesson/'+previous.id+'">← '+escapeHTML(previous.title)+'</a>':'<span></span>')+(next?'<a class="btn light" href="#/lesson/'+next.id+'">'+escapeHTML(next.title)+' →</a>':'')+'</div></div>'+
-   Workspace.markup(lesson,'lesson','Program.cs')+'</div></div>','lessons');
+   Workspace.markup(lesson,'lesson','Program.cs')+'</div></div></div>','lessons');
   Workspace.mount();
  },
  challenges(){
