@@ -78,7 +78,11 @@ u{text-underline-offset:3px;text-decoration-thickness:1.5px}
 .playground-side{min-width:0}
 
 /* Keep long results reachable while the editor stays in view. */
-@media(min-width:1181px){.task-layout .workspace{max-height:calc(100vh - 108px);overflow-y:auto;border-radius:16px}.task-layout .terminal{box-shadow:none}}
+@media(min-width:1181px){
+ .task-layout .workspace{max-height:calc(100vh - 108px);overflow-y:auto;border-radius:16px}.task-layout .terminal{box-shadow:none}
+ .task-layout .task-side .workspace{max-height:none;overflow:visible}
+ .task-side .editor{height:clamp(150px,calc(100vh - 700px),270px)}.task-side .output{height:auto}
+}
 @media(max-width:760px){
  .sql-ref td{display:block;width:auto!important}.sql-ref td+td{border-top:0;padding-top:0}
  .task-page .editor{height:240px}

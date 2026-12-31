@@ -520,7 +520,7 @@ const Workspace=(()=>{
   if(allPassed)Pages.completed(kind,task);
   else{const key=codeKey();progress.failedSubmits[key]=(progress.failedSubmits[key]||0)+1;persist();Pages.refreshHelp();}
  }
- return {markup,mount,action,get task(){return task;},get kind(){return kind;}};
+ return {markup,mount,action:TaskColumn.follow(action),get task(){return task;},get kind(){return kind;}};
 })();
 
 const PLAYGROUND_STARTER='# A place to try anything. Press Run (or Ctrl + Enter).\n# NumPy and the lab helpers are ready to import.\nimport numpy as np\nimport lab\nfrom lab import data\n\nimages, labels = data.digits(16)\nlab.show_images(images, cols=8, titles=labels)\n\nx = np.linspace(-3, 3, 50)\nlab.plot((x, np.tanh(x)), (x, np.maximum(x, 0)), labels=["tanh", "relu"], title="Two activation functions")\nprint("Mean pixel value:", images.mean().round(3))\n';
@@ -588,11 +588,11 @@ const Pages={
   const index=LESSONS.indexOf(lesson),unit=UNITS.find(u=>u.id===lesson.unit),previous=LESSONS[index-1],next=LESSONS[index+1];
   const done=lessonDone(id)&&lessonChoice?.mode!=='redo';
   shell('<div class="task-page"><div class="crumbs"><a href="#/lessons">← All lessons</a><span>'+escapeHTML(unit.title)+' · '+escapeHTML(unit.level)+'</span></div><div class="title-row"><div><div class="eyebrow">LESSON '+(index+1)+' OF '+LESSONS.length+'</div><h1>'+escapeHTML(lesson.title)+'</h1></div>'+'<div class="title-badges">'+XP.badge('lesson',lesson)+'</div>'+'</div>'+
-   '<div class="task-layout"><div class="brief"><details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
+   '<div class="task-layout lesson-layout"><div class="brief">'+TaskColumn.jumpButton+'<details class="learn"'+(done?'':' open')+'><summary><span class="label">The idea</span></summary><div class="learn-body">'+learnBlocks(lesson.learn)+'</div></details>'+
+   '<div class="pager">'+(previous?'<a class="btn light" href="#/lesson/'+previous.id+'">← '+escapeHTML(previous.title)+'</a>':'<span></span>')+(next?'<a class="btn light" href="#/lesson/'+next.id+'">'+escapeHTML(next.title)+' →</a>':'')+'</div></div><div class="task-side">'+
    '<article class="task-card'+(done?' solved':'')+'" id="task-card"><div class="label">Your task</div><div class="task-text">'+lesson.task+'</div>'+timeNote(lesson)+'<div id="success-slot">'+(done?successBanner('lesson',lesson,true):'')+'</div><div id="help-slot">'+helpBlock('lesson',lesson)+'</div></article>'+
-   '<div class="pager">'+(previous?'<a class="btn light" href="#/lesson/'+previous.id+'">← '+escapeHTML(previous.title)+'</a>':'<span></span>')+(next?'<a class="btn light" href="#/lesson/'+next.id+'">'+escapeHTML(next.title)+' →</a>':'')+'</div></div>'+
-   Workspace.markup(lesson,'lesson','main.py')+'</div></div>','lessons');
-  renderMath($('.brief'));
+   Workspace.markup(lesson,'lesson','main.py')+'</div></div></div>','lessons');
+  renderMath($('.brief'));renderMath($('#task-card'));
   Workspace.mount();
  },
  challenges(){
