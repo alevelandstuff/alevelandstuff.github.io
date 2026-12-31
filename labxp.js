@@ -1,5 +1,5 @@
 /*
- * Lab XP: XP, levels and mastery for the programming labs (C Lab, C# Lab, Assembly Lab, ML Lab).
+ * Lab XP: XP, levels and mastery for the programming labs (C Lab, C# Lab, Assembly Lab, SQL Lab, ML Lab).
  * Uses the same level curve as the A level labs: level L starts at 50·L·(L−1) XP.
  *
  * XP
