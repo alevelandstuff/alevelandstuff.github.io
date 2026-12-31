@@ -1,0 +1,85 @@
+/* SQL Lab — the shared lab layout comes from /csharplab/csharplab.css. This adds a plum theme,
+   the data tables, and the SQL-specific lesson pieces. */
+:root{--bg:#fbf8fa;--ink:#2a1a26;--muted:#75647a;--line:#ecdfe8;--accent:#8f2463;--accent-soft:#fae9f2;--green:#8f2463;--lime:#fae9f2;
+ --term-bg:#1a141b;--term-bar:#251c27;--term-line:#372a39;--term-ink:#efe6ee;--term-dim:#a293a3;
+ --tk-keyword:#ff9ecb;--tk-type:#7fd8d0;--tk-string:#f7c37e;--tk-number:#b8e08a;--tk-comment:#8d7c90}
+code{background:#f7e6f0;color:#6d1a4b}
+/* No ligatures: >= and <> must look like what you type. */
+code,pre,textarea,.editor,.sql-walk-code,.output{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
+.brand{color:#4a1033}
+.nav a{color:#7a6676}.nav a:hover{background:#f9eff5}.sidebar{background:#fefbfd}
+.label{color:#a63a78}
+.learn{background:#fcf3f8;border-color:#f1dae7}.learn-body{color:#432a3b}.learn-body h3{color:#4a1033}
+.btn.light{background:#f8e8f1;color:#7a1d54}
+.track{background:#f1e4ec}
+.chip{color:#5f4a59}
+.lesson-row{background:#fefbfd}.lesson-row:hover,.challenge-card:hover{border-color:#dba6c5}
+.lesson-number{background:#f5e6ee;color:#6d4a60}
+.tags span{background:#f8ecf3;color:#6d4a60}
+.hint{background:#fcf3f8;border-color:#f1dae7}
+.code-caption{color:#9c5f82}
+.panel.subtle{background:#fefbfd}
+.pips i{background:#f0e2ea}
+.toolbar .tool-run{background:#a32c72;border-color:#b94287}
+.toolbar button{background:#312533;border-color:#45354a;color:#efe6ee}
+.editor-gutter{background:#130e14;color:#6f5d72}
+.editor-code textarea::selection{background:#a32c7277}
+.editor-code textarea:focus-visible{box-shadow:inset 0 0 0 2px #e07fb4}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.data-scroll:focus-visible{outline:3px solid #e6a3c8;outline-offset:2px}
+.file-name{color:#ecd2e1}
+.lesson-choice-card{background:#fefbfd}.lesson-choice-card:hover,.lesson-choice-card:focus-visible{box-shadow:0 0 0 3px #8f246326}
+.task-page .editor{height:270px}.output{height:auto;min-height:96px;max-height:220px}
+.task-text code{overflow-wrap:anywhere}
+
+/* Data tables */
+.data-scroll{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45}
+.data-table th{position:sticky;top:0;background:#f9ecf3;color:#4a1033;text-align:left;font-weight:650;padding:6px 10px;white-space:nowrap}
+.data-table th small{display:block;font-weight:500;font-size:10.5px;color:#9c5f82}
+.data-table td{padding:5px 10px;border-top:1px solid #f5ebf1;white-space:nowrap}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.data-table tr.changed td{background:#fff3d6}
+.data-table .no-rows,.data-table .null{color:var(--muted);font-style:italic}
+/* Only the label at the start of a tip needs the gap and colour. */
+.tip b:not(:first-child){margin-right:0;color:inherit}
+u{text-underline-offset:3px;text-decoration-thickness:1.5px}
+
+/* Results under the editor */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.results{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.results-empty{font-size:13px;color:var(--muted)}
+.result-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 0 7px;font-size:13.5px}.result-head:first-child{margin-top:0}.result-head span{font-size:12px;color:var(--muted)}
+
+/* The database a task uses */
+.database-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.database-card header{margin-bottom:8px}.database-card h3{font-size:15px}.database-card header p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.database-card details{border-top:1px solid #f3e7ee;padding:4px 0}.database-card summary{cursor:pointer;padding:7px 0;font-size:13px}.database-card summary span{color:var(--muted);font-size:11.5px;margin-left:8px;white-space:nowrap}
+.database-card .data-scroll{max-height:430px;margin-bottom:8px}
+.relation{background:transparent;padding:0;overflow-wrap:anywhere}
+.relation-line{background:#fff;border:1px solid #f1dae7;border-radius:10px;padding:8px 12px}
+
+/* Lesson pieces */
+.sql-static .code-line{height:auto;min-height:21px}
+.sql-compare{display:grid;gap:8px;margin:12px 0}.sql-compare div{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;background:#fff;border:1px solid #f1dae7;border-radius:10px;padding:9px 12px}.sql-compare span{font-size:13px}.sql-compare code{white-space:pre-wrap}
+.sql-steps{padding-left:22px;margin:12px 0}.sql-steps li{margin:7px 0}.sql-steps li>b:first-child{font-family:var(--mono);font-size:13px;color:#6d1a4b;margin-right:4px}
+.sql-example{margin:16px 0;background:#fff;border:1px solid #ecd3e0;border-radius:12px;padding:14px 16px}
+.sql-example figcaption{font-weight:700;font-size:13px;color:#4a1033;margin-bottom:2px}
+.sql-walk{background:var(--term-bg);border-radius:10px;padding:10px 0;margin:10px 0 12px}
+.sql-walk-row{padding:2px 14px}
+.sql-walk-code{display:block;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--term-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.sql-walk-note{display:block;font-size:12.5px;line-height:1.45;color:#bfaebf;padding-left:12px;margin:0 0 5px 2px;border-left:2px solid #5a4159}.sql-walk-note:empty{display:none}
+.sql-types{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;background:#fff}.sql-types th{text-align:left;font-size:11px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--line)}.sql-types td{padding:6px 12px;border-bottom:1px solid #f5ebf1}
+.ref-card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.ref-card>summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:14px}.ref-card>summary span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+.sql-ref{width:100%;border-collapse:collapse;font-size:13px}.sql-ref td{padding:8px 14px;border-top:1px solid #f5ebf1;vertical-align:top;line-height:1.5}.sql-ref td:first-child{width:58%}.sql-ref .code-block{margin:0;font-size:12px;padding:8px 12px}
+.ref-card .sql-types{margin:0;border-top:1px solid var(--line)}
+.scope-list{margin:0;padding-left:20px;font-size:14px;color:#4a3543}.scope-list li{margin:5px 0}
+.database-picker{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;font-size:13px;font-weight:600}
+.playground-side{min-width:0}
+
+/* Keep long results reachable while the editor stays in view. */
+@media(min-width:1181px){.task-layout .workspace{max-height:calc(100vh - 108px);overflow-y:auto;border-radius:16px}.task-layout .terminal{box-shadow:none}}
+@media(max-width:760px){
+ .sql-ref td{display:block;width:auto!important}.sql-ref td+td{border-top:0;padding-top:0}
+ .task-page .editor{height:240px}
+}
