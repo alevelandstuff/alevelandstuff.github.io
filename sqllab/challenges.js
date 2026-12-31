@@ -57,7 +57,7 @@ const CHALLENGES=[
 
 /* ---------------- 3 ---------------- */
 {id:'check-ups',difficulty:3,tags:['two tables'],title:'Check-ups',db:'vet',
- task:'List the <b>pet name</b>, <b>species</b> and <b>appointment date</b> for every <b>Check-up</b>.',
+ task:'List the <b>pet name</b>, <b>species</b> and <b>appointment date</b> for every appointment where the <b>reason</b> is <b>Check-up</b>.',
  hints:['PetName and Species are in Pet. AppDate and Reason are in Appointment.','Link them with <code>Pet.PetID = Appointment.PetID</code>.'],
  solution:"SELECT PetName, Species, AppDate\nFROM Pet, Appointment\nWHERE Pet.PetID = Appointment.PetID\n  AND Reason = 'Check-up'"},
 {id:'unpaid',difficulty:3,tags:['two tables'],title:'Unpaid fees',db:'school',
@@ -100,13 +100,13 @@ const CHALLENGES=[
  hints:['The foreign key is <code>PetID</code>.','<code>FOREIGN KEY (PetID) REFERENCES Pet(PetID)</code>'],
  solution:'CREATE TABLE Treatment (\n  TreatmentID INT,\n  PetID INT,\n  MedicineName VARCHAR(30),\n  DateGiven DATE,\n  PRIMARY KEY (TreatmentID),\n  FOREIGN KEY (PetID) REFERENCES Pet(PetID)\n)'},
 {id:'rate-rise',difficulty:4,tags:['update'],title:'Price review',db:'hire',
- task:'Add <b>£5</b> to the daily rate of every car that has <b>7 or more seats</b> or is made by <b>Fiat</b>, as long as it currently costs <b>less than £68</b> a day.',
+ task:'Add <b>£5</b> to the daily rate of every car that currently costs <b>less than £68</b> a day and that either has <b>7 or more seats</b> or is made by <b>Fiat</b>.',
  hints:['UPDATE can use AND, OR and brackets in WHERE, just like SELECT.','Bracket the two OR conditions.'],
  solution:"UPDATE Car\nSET DailyRate = DailyRate + 5\nWHERE (Seats >= 7 OR Make = 'Fiat')\n  AND DailyRate < 68"},
 
 /* ---------------- 5 ---------------- */
 {id:'big-thrills',difficulty:5,tags:['three tables','sorting'],title:'Big-screen thrills',db:'cinema',ordered:true,
- task:'List the <b>title</b>, <b>screen name</b>, <b>date</b> and <b>start time</b> of every showing of a <b>Thriller</b> in a screen with <b>at least 80 seats</b>, in order of <b>start time</b>.',
+ task:'List the <b>title</b>, <b>screen name</b>, <b>date</b> and <b>start time</b> of every showing of a <b>Thriller</b> in a screen with <b>at least 80 seats</b>, with the <b>earliest start time first</b>.',
  hints:['The number of seats is in Screen and the genre is in Film.','Two links, two conditions, then ORDER BY.'],
  solution:"SELECT Title, ScreenName, ShowDate, StartTime\nFROM Film, Showing, Screen\nWHERE Film.FilmID = Showing.FilmID\n  AND Showing.ScreenID = Screen.ScreenID\n  AND Genre = 'Thriller'\n  AND Seats >= 80\nORDER BY StartTime"},
 {id:'leeds-patients',difficulty:5,tags:['three tables','sorting','dates'],title:'Patients from Leeds',db:'vet',ordered:true,
